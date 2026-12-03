@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AMstudy - ホテル・オペレーショナルアセット編</title>
+  
+  <!-- PWA / ホーム画面追加対応 -->
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AMstudy" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Cpath d='M16 48V22l16-8 16 8v26' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 30h6v6h-6zM34 30h6v6h-6zM24 40h6v8h-6zM34 40h6v8h-6z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Cpath d='M16 48V22l16-8 16 8v26' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 30h6v6h-6zM34 30h6v6h-6zM24 40h6v8h-6zM34 40h6v8h-6z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- 指定CDN: Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スマホタップ反応対策（必須ルール） */
+    a, button {
+      touch-action: manipulation;
+    }
+    a svg, button svg {
+      pointer-events: none;
+    }
+
+    /* 横スクロールフィルタ用スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* トースト通知アニメーション */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="pb-24 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="building-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">AMstudy</h1>
+          <p class="text-[11px] text-slate-500">ホテル・オペレーショナルアセット編</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- 手動並び替えボタン（自動ソート禁止のため手動制御） -->
+        <button id="btn-sort" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs font-medium transition">
+          <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-teal-600"></i>
+          <span id="sort-label">並び替え</span>
+        </button>
+        <!-- 設定・バックアップボタン -->
+        <button id="btn-open-settings" type="button" aria-label="設定とバックアップ" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3ページ切り替えタブ（全体流し読み / テーマ別集中 / 学習フィードバック） -->
+  <div class="sticky top-[61px] z-20 bg-slate-50/95 backdrop-blur border-b border-slate-200 px-4 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+      <button type="button" data-page="FEED" class="page-tab-btn flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-xs transition">
+        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+        <span>全体流し読み</span>
+      </button>
+      <button type="button" data-page="THEMES" class="page-tab-btn flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+        <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+        <span>テーマ別集中</span>
+      </button>
+      <button type="button" data-page="FEEDBACK" class="page-tab-btn flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        <span>傾向・調整</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-3 space-y-3">
+
+    <!-- エラー詳細ボックス（APIエラー等発生時に画面上部表示） -->
+    <div id="error-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-rose-900 shadow-sm">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2 font-bold text-sm text-rose-700">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+          <span id="error-box-title">エラーが発生しました</span>
+        </div>
+        <button type="button" id="btn-close-error" class="p-1 text-rose-500 hover:text-rose-800 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="error-box-detail" class="mt-1.5 text-xs text-rose-800 whitespace-pre-wrap break-all bg-white/70 p-2 rounded-xl border border-rose-100 font-mono"></p>
+    </div>
+
+    <!-- ==================== PAGE 1: 全体流し読みページ ==================== -->
+    <div id="page-feed" class="space-y-3">
+      <!-- 検索＆フィルターバー -->
+      <section class="space-y-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="search-input" type="search" placeholder="用語・指標・契約形態・キーワードで検索..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition" />
+        </div>
+
+        <!-- フィルタチップ -->
+        <div id="filter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-filter="ALL" class="filter-chip active px-3 py-1.5 rounded-full text-xs font-semibold bg-teal-600 text-white shrink-0 transition">未格納すべて</button>
+          <button type="button" data-filter="UNREAD" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0 transition">未読</button>
+          <button type="button" data-filter="REVIEW" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0 transition">要復習</button>
+          <button type="button" data-filter="MASTERED" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0 transition">習得済(未格納)</button>
+          <button type="button" data-filter="ARCHIVED" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0 transition">アーカイブ済</button>
+        </div>
+      </section>
+
+      <!-- 件数・進捗サマリー -->
+      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span id="list-count-info">表示 0 件</span>
+        <div class="flex items-center gap-3">
+          <span id="mastered-count-info" class="text-teal-700 font-medium"></span>
+          <span id="unread-count-info" class="text-indigo-600 font-medium"></span>
+        </div>
+      </div>
+
+      <!-- 学習カード一覧 -->
+      <div id="card-list" class="space-y-3"></div>
+
+      <!-- 空状態 -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+          <p class="text-sm font-bold text-slate-800">条件に一致するカードがありません</p>
+          <p class="text-xs text-slate-500">フィルターを「すべて」に戻すか、下のナビからAI調査で新しいテーマを追加してください。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2: テーマ別集中学習ページ ==================== -->
+    <div id="page-themes" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">テーマ領域を選択して集中学習</h2>
+            <p class="text-[11px] text-slate-500">選択した領域のカードだけを集約表示し、連続して深くインプットできます</p>
+          </div>
+          <span id="theme-progress-badge" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold border border-teal-100"></span>
+        </div>
+        <!-- テーマ選択グリッド -->
+        <div id="theme-selector-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- 選択中テーマのカード一覧 -->
+      <div id="theme-focused-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ==================== PAGE 3: 学習フィードバック＆パーソナライズ調整ページ ==================== -->
+    <div id="page-feedback" class="hidden space-y-3.5">
+      <!-- 1. 全体・テーマ別の学習傾向分析 -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">学習傾向・インプット分析</h2>
+              <p class="text-[11px] text-slate-500">前の2ページでの学習状況と領域バランス</p>
+            </div>
+          </div>
+          <button type="button" id="btn-ai-analyze-trend" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>AI傾向診断</span>
+          </button>
+        </div>
+
+        <!-- 数値サマリー4マス -->
+        <div id="feedback-stats-grid" class="grid grid-cols-4 gap-2 text-center"></div>
+
+        <!-- カテゴリ別進捗バー -->
+        <div id="feedback-category-bars" class="space-y-2 pt-1"></div>
+
+        <!-- AI診断結果表示ボックス -->
+        <div id="ai-trend-result-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-900 flex items-center gap-1"><i data-lucide="bot" class="w-3.5 h-3.5"></i>AIパーソナルコーチ診断</span>
+            <span id="ai-trend-date" class="text-[10px] text-indigo-500"></span>
+          </div>
+          <p id="ai-trend-text" class="text-xs text-slate-800 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+      </section>
+
+      <!-- 2. AI出力・学習方針の微調整（パーソナライズ設定） -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">AI解説・出題の微調整（パーソナライズ）</h2>
+            <p class="text-[11px] text-slate-500">ここで設定した方針が、今後のAIカード生成・カード内質問の回答に自動反映されます</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">現在の学習フェーズ・深さレベル</label>
+            <div class="grid grid-cols-3 gap-1.5" id="pref-level-group">
+              <button type="button" data-level="BASIC" class="pref-level-btn py-2 px-2 rounded-xl border text-xs font-bold transition">基礎・用語重視</button>
+              <button type="button" data-level="PRACTICAL" class="pref-level-btn py-2 px-2 rounded-xl border text-xs font-bold transition">実務・数字重視</button>
+              <button type="button" data-level="INTERVIEW" class="pref-level-btn py-2 px-2 rounded-xl border text-xs font-bold transition">面接・ケース対策</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="pref-focus-note" class="block text-xs font-bold text-slate-700 mb-1">AIへの常時リクエスト・重点テーマ指示</label>
+            <textarea id="pref-focus-note" rows="3" placeholder="例：建築PMの修繕・コスト管理経験と絡めた解説を多めにしてほしい。特にMC契約とFF&E、Cap Rateの計算感覚を重点的に鍛えたい。" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600"></textarea>
+          </div>
+
+          <button type="button" id="btn-save-preferences" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+            パーソナライズ方針を保存してAIに反映する
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 学習振り返り・記事へのコメントログ -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">学習フィードバック・気づきコメントログ</h2>
+            <p class="text-[11px] text-slate-500">記事を読んで感じた課題感や「次に調べたい論点」をメモとして蓄積</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="input-feedback-log" type="text" placeholder="例：用語は理解できたが、実際の収支シミュレーション例をもっと見たい" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
+          <button type="button" id="btn-add-feedback-log" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">記録</button>
+        </div>
+
+        <div id="feedback-log-list" class="space-y-2"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- 下部固定ナビゲーションバー -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 gap-2">
+      <button id="nav-ai-research" type="button" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl bg-teal-600 text-white font-semibold shadow-sm active:bg-teal-700 transition">
+        <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[11px]">AIテーマ追加</span>
+      </button>
+      <button id="nav-manual-add" type="button" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200 active:bg-slate-300 transition">
+        <i data-lucide="plus-circle" class="w-4 h-4 mb-0.5 text-teal-600"></i>
+        <span class="text-[11px]">ノート追加</span>
+      </button>
+      <button id="nav-quiz-mode" type="button" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200 active:bg-slate-300 transition">
+        <i data-lucide="brain-circuit" class="w-4 h-4 mb-0.5 text-indigo-600"></i>
+        <span class="text-[11px]">常識チェック</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== モーダル群 ==================== -->
+
+  <!-- 1. AIテーマ追加モーダル -->
+  <div id="modal-ai" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+          <h2 class="font-bold text-slate-900 text-base">AIでホテルAM知識を追加</h2>
+        </div>
+        <button type="button" class="btn-close-modal p-2 rounded-xl text-slate-400 hover:bg-slate-100" data-target="modal-ai">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3 text-xs text-teal-900 leading-relaxed">
+          知りたいホテルAMの業界用語・契約慣習・指標・スキームを入力すると、図解付きの学習カードを生成します。<br>
+          <span class="text-[11px] text-teal-700">※不確実な相場数値や個別事例は推測せず「未取得」として扱います。</span>
+        </div>
+
+        <div>
+          <label for="ai-topic-input" class="block text-xs font-bold text-slate-700 mb-1.5">調べたいテーマ・用語 <span class="text-rose-500">*</span></label>
+          <input id="ai-topic-input" type="text" placeholder="例：ホテルの変動賃料スキーム、USALI（米国ホテル会計基準）" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
+        </div>
+
+        <!-- アーカイブ知識の扱い選択 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">アーカイブ済（習得済）知識の扱い</span>
+            <span id="ai-archive-count-badge" class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">アーカイブ 0件</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5" id="ai-archive-mode-group">
+            <button type="button" data-mode="INCLUDE" class="ai-archive-mode-btn py-2 px-2.5 rounded-lg border text-[11px] font-bold bg-teal-600 text-white border-teal-600 transition text-left">
+              <div>含める（別切り口で発展）</div>
+              <div class="text-[9px] font-normal opacity-90 mt-0.5">習得知識を応用・深掘り</div>
+            </button>
+            <button type="button" data-mode="EXCLUDE" class="ai-archive-mode-btn py-2 px-2.5 rounded-lg border text-[11px] font-bold bg-white text-slate-700 border-slate-200 transition text-left">
+              <div>含めない（新規のみ）</div>
+              <div class="text-[9px] font-normal text-slate-500 mt-0.5">既習テーマの重複を除外</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">おすすめ候補（タップで入力）</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="ai-preset-chip px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[11px] font-medium border border-slate-200">USALI（ホテル統一会計基準）</button>
+            <button type="button" class="ai-preset-chip px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[11px] font-medium border border-slate-200">ホテルのリブランド・バリューアップ</button>
+            <button type="button" class="ai-preset-chip px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[11px] font-medium border border-slate-200">ノンリコースローンとDSCR・LTV</button>
+            <button type="button" class="ai-preset-chip px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[11px] font-medium border border-slate-200">技術サービス契約（TSA）</button>
+          </div>
+        </div>
+
+        <div id="ai-api-warning" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-center justify-between gap-2">
+          <span>Gemini APIキーが未設定です。</span>
+          <button type="button" id="btn-jump-settings" class="px-2.5 py-1.5 bg-amber-600 text-white rounded-lg font-semibold shrink-0">設定する</button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" class="btn-close-modal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200" data-target="modal-ai">キャンセル</button>
+        <button id="btn-run-ai" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 disabled:opacity-50">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>カードを生成する</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 手動追加・編集モーダル -->
+  <div id="modal-edit" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="modal-edit-title" class="font-bold text-slate-900 text-base">学習ノートを追加</h2>
+        <button type="button" class="btn-close-modal p-2 rounded-xl text-slate-400 hover:bg-slate-100" data-target="modal-edit">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-edit-card" class="p-5 overflow-y-auto space-y-3.5">
+        <input type="hidden" id="edit-id" />
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">テーマ・用語名 <span class="text-rose-500">*</span></label>
+            <input id="edit-title" type="text" required placeholder="例：FF&EリザーブとCAPEX" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">領域カテゴリ</label>
+            <input id="edit-category" type="text" placeholder="例：契約形態 / 財務KPI / 建築・修繕" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">AM視点の最重要本質（バナー表示） <span class="text-rose-500">*</span></label>
+          <input id="edit-highlight" type="text" required placeholder="例：物件収益の変動リスクをオーナーとオペレーターのどちらが負うかの設計" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">重要指標・基準値（左サマリー）</label>
+            <input id="edit-metric" type="text" placeholder="例：FF&E積立: 売上の3〜5%目安" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">実務の勘所・慣習（右サマリー）</label>
+            <input id="edit-practice" type="text" placeholder="例：資本的支出はオーナー負担が原則" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">仕組み・業界常識の解説</label>
+          <textarea id="edit-mechanism" rows="3" placeholder="業界で当たり前とされている前提知識や構造" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">現場での注意点・リスク</label>
+          <textarea id="edit-risks" rows="2" placeholder="見落としやすい落とし穴や利害対立ポイント" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">参考URL（任意）</label>
+          <input id="edit-url" type="url" placeholder="https://..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">マイ学習メモ</label>
+          <textarea id="edit-memo" rows="2" placeholder="面談での話し方や自分なりの整理メモ" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" class="btn-close-modal px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200" data-target="modal-edit">キャンセル</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 業界常識チェック（フラッシュカード・一問一答）モーダル -->
+  <div id="modal-quiz" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+          </span>
+          <h2 class="font-bold text-slate-900 text-base">ホテルAM 常識チェック</h2>
+        </div>
+        <button type="button" class="btn-close-modal p-2 rounded-xl text-slate-400 hover:bg-slate-100" data-target="modal-quiz">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="quiz-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 4. 設定・データ管理モーダル -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-teal-600"></i>
+          <h2 class="font-bold text-slate-900 text-base">設定・データ管理</h2>
+        </div>
+        <button type="button" class="btn-close-modal p-2 rounded-xl text-slate-400 hover:bg-slate-100" data-target="modal-settings">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Gemini APIキー設定 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="input-api-key" class="text-xs font-bold text-slate-800">Gemini APIキー（端末内専用）</label>
+            <span class="text-[11px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md font-medium">JSON出力には含まれません</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="input-api-key" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono" />
+            <button id="btn-save-apikey" type="button" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-bold shrink-0 hover:bg-teal-700">保存</button>
+          </div>
+          <p class="text-[11px] text-slate-500">カード内のAI質問機能・AIテーマ追加（gemini-3.5-flash-lite）に使用します。</p>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- JSONバックアップ・引き継ぎ -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold text-slate-800">データバックアップ（PC・Google Drive引き継ぎ用）</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-copy-json" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+              <i data-lucide="copy" class="w-4 h-4 text-teal-600"></i>
+              <span>JSONをコピー</span>
+            </button>
+            <button id="btn-toggle-import" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+              <i data-lucide="download" class="w-4 h-4 text-teal-600"></i>
+              <span>JSONインポート</span>
+            </button>
+          </div>
+
+          <div id="import-area" class="hidden space-y-2 pt-1">
+            <textarea id="textarea-import-json" rows="4" placeholder="ここにバックアップしたJSON文字列を貼り付けてください" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></textarea>
+            <button id="btn-exec-import" type="button" class="w-full py-2.5 bg-teal-600 text-white rounded-xl text-xs font-bold hover:bg-teal-700">インポートを実行して上書き</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 初期データリセット -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-rose-700">データ初期化</h3>
+          <div id="reset-step-1">
+            <button id="btn-reset-confirm" type="button" class="w-full py-2.5 px-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">
+              初期データリセット（プリセット10枚に戻す）
+            </button>
+          </div>
+          <div id="reset-step-2" class="hidden bg-rose-50 border border-rose-300 rounded-xl p-3 space-y-2">
+            <p class="text-xs text-rose-800 font-semibold">追加したカードやメモ・Q&A履歴をすべて消去し、初期状態に戻しますか？</p>
+            <div class="flex gap-2">
+              <button id="btn-reset-cancel" type="button" class="flex-1 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">やめる</button>
+              <button id="btn-reset-execute" type="button" class="flex-1 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold">リセット実行</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 削除確認モーダル -->
+  <div id="modal-delete" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4">
+      <div class="flex items-center gap-2.5 text-rose-600">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+        <h3 class="font-bold text-base text-slate-900">カードを削除しますか？</h3>
+      </div>
+      <p id="delete-target-name" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" class="btn-close-modal px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold" data-target="modal-delete">キャンセル</button>
+        <button id="btn-confirm-delete" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <script>
+    /**
+     * AM転身スタディ（ホテル・オペレーショナルアセット編）
+     * 共通設計書（v1.1）完全準拠
+     */
+
+    const STORAGE_KEY_DATA = 'hotel_am_study_cards_v1';
+    const STORAGE_KEY_API = 'hotel_am_study_gemini_apikey_v1';
+    const STORAGE_KEY_PREFS = 'hotel_am_study_prefs_v1';
+
+    // ホテルAM必須の業界常識・基準値プリセット（10テーマ）
+    const INITIAL_PRESET_CARDS = [
+      {
+        id: 'preset-01',
+        title: 'ホテル運営契約の3類型（MC・リース・FC）',
+        category: '契約形態・構造',
+        highlight: '運営損益リスクを「オーナー」と「オペレーター」のどちらが負うかの設計',
+        metric: 'MC基本報酬: 売上の2〜4% + 奨励報酬: GOPの5〜10%目安',
+        practice: '外資ラグジュアリーはMC、国内宿泊特化は固定/変動リースが多い',
+        mechanism: '①MC（運営受託契約）：運営の損益はオーナーに帰属し、オペレーターはブランドと運営ノウハウを提供してフィーを得る。\n②リース（賃貸借契約）：オペレーターが賃料を払い運営損益を負う。固定賃料型と売上・GOP連動の変動賃料型がある。\n③FC（フランチャイズ）：オーナー（または別運営会社）が自力で運営し、ブランド使用料のみ支払う。',
+        risks: 'MC契約は業績悪化時にオーナーが直接赤字を被る一方、オペレーターへの解約ハードルが高い。リース契約はオペレーターの信用力（倒産リスク）が最大の論点になる。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: true,
+        createdAt: Date.now() - 100000
+      },
+      {
+        id: 'preset-02',
+        title: 'ホテルKPIの三種の神器（ADR・OCC・RevPAR）',
+        category: '運営KPI・数値基準',
+        highlight: '客室売上の健康状態を「単価×稼働率」の掛け算で分解して捉える基本指標',
+        metric: 'RevPAR ＝ ADR（平均客室単価） × OCC（稼働率）',
+        practice: '稼働率100%追及ではなくRevPAR最大化（レベニューマネジメント）が鉄則',
+        mechanism: '・OCC（Occupancy Rate）：販売可能客室数に対する販売客室数の割合。\n・ADR（Average Daily Rate）：客室売上 ÷ 販売客室数。税金・サービス料は除くのが原則。\n・RevPAR（Revenue Per Available Room）：客室売上 ÷ 販売可能客室数。異なる規模・稼働率のホテル同士を比較する際の最重要指標。',
+        risks: 'ADRを無理に上げるとOTA手数料や清掃・リネン変動費が変わり、売上が伸びても利益（GOP）が伴わないケースがある点に注意。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: true,
+        createdAt: Date.now() - 200000
+      },
+      {
+        id: 'preset-03',
+        title: 'GOP（営業総利益）とGOPPARの考え方',
+        category: '運営KPI・数値基準',
+        highlight: 'ホテルオペレーターの「純粋な運営実力」を測る利益指標',
+        metric: 'GOPマージン目安：宿泊特化型 35〜45% / フルサービス型 15〜25%',
+        practice: 'GOPまではオペレーターの責任範囲、それ以下（公租公課・保険・CAPEX）はオーナー領域',
+        mechanism: 'GOP（Gross Operating Profit）は、ホテル全体の営業収益から部門別経費（客室・料飲等）と管理部門経費（人件費・光熱費・販管費等）を差し引いた利益。GOPPAR（販売可能1室あたりGOP）を見ることで、単価だけでなくコスト効率も含めた収益力を評価する。',
+        risks: '人件費高騰やインバウンド対応のサービス拡充により、RevPARが好調でもGOPマージンが圧迫される現象が現場で頻発している。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: true,
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: 'preset-04',
+        title: 'FF&EリザーブとCAPEX（資本的支出）の区分',
+        category: '建築・修繕管理',
+        highlight: '家具・什器更新の「FF&E」と建物躯体・設備更新の「CAPEX」の予算・負担区分',
+        metric: 'FF&E積立目安：総売上の3〜5%（開業初期は1〜2%から段階増が一般的）',
+        practice: 'FF&Eリザーブは運営口座から毎月積立、大規模CAPEXはオーナー別途拠出が基本',
+        mechanism: '・FF&E（Furniture, Fixtures & Equipment）：客室家具、カーペット、カーテン、テレビ、厨房機器など比較的サイクルの短い動産・内装の更新。\n・CAPEX（Capital Expenditure）：外壁補修、屋上防水、空調熱源機・昇降機更新など建物の資産価値維持・向上に関わる資本的支出。',
+        risks: 'FF&E積立金の残高不足により、築7〜10年目のソフトリノベーション時にオーナーの追加キャッシュアウトが発生するトラブルが非常に多い。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 400000
+      },
+      {
+        id: 'preset-05',
+        title: 'NOI（純営業収益）とCap Rate（還元利回り）',
+        category: '投資・バリュエーション',
+        highlight: '不動産の「稼ぐ力（NOI）」を利回りで割り戻して「物件価格」を決める基本式',
+        metric: '物件価格 ＝ NOI ÷ Cap Rate（ホテルCap Rateはオフィスより0.5〜1.5%程度高め）',
+        practice: 'Cap Rateが0.1%下がるだけで、大型ホテルでは数億円単位で評価額が跳ね上がる',
+        mechanism: 'NOI（Net Operating Income）は、賃料収入（またはMC下のGOP）からプロパティマネジメント費、公租公課（固定資産税・都市計画税）、損害保険料、修繕費等を引いた純収益。そこからさらにCAPEX（資本的支出）を引いたものがNCF（純現金収支）となる。',
+        risks: 'ホテルはオフィス・レジデンスに比べて景気・災害・感染症による収益ボラティリティが高いため、レンダーや投資家は保守的なCap Rate（高めの利回り）を要求する。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 500000
+      },
+      {
+        id: 'preset-06',
+        title: 'ホテルタイプ別の収益構造（宿泊特化 vs フルサービス）',
+        category: '業界構造・ビジネスモデル',
+        highlight: '「客室特化の高利益率モデル」か「宴会・料飲を含む高単価・高固定費モデル」かの違い',
+        metric: '宿泊特化型の客室売上比率：85〜95% / フルサービス型：40〜60%',
+        practice: '日本の機関投資家・J-REITは収益が読みやすい「宿泊特化型（リミテッドサービス）」を好む傾向',
+        mechanism: '・宿泊特化型（ビジネス・観光向け）：料飲（F&B）や宴会場を持たず、少人数運営で損益分岐点が低い。\n・フルサービス型（シティ・リゾート）：レストラン・宴会・婚礼・スパを備え、ブランド価値とADRは高いが人件費・原価率が高く損益分岐点も高い。',
+        risks: 'フルサービス型の料飲部門は単体では赤字（客室集客のためのコストセンター）になっているケースが多く、部門別損益（USALI）での見極めが必要。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 600000
+      },
+      {
+        id: 'preset-07',
+        title: '不動産証券化スキーム（GK-TK・TMK・J-REIT）',
+        category: 'ファイナンス・スキーム',
+        highlight: '導管性（二重課税回避）を確保し、投資家資金と銀行融資を集める器（ビークル）の仕組み',
+        metric: 'レバレッジ（LTV：借入比率）目安：私募ファンド 50〜70% / J-REIT 40〜50%',
+        practice: 'ホテル私募ファンドは「GK-TK（合同会社＋匿名組合）＋不動産信託受益権」が王道',
+        mechanism: '投資家（エクイティ）からの出資と金融機関（デット：ノンリコースローン）からの借入を組み合わせてSPC（特別目的会社）で物件を保有する。AMは投資家とのアセットマネジメント契約に基づき、期中の収益最大化と出口（売却）の実行を担う。',
+        risks: 'ノンリコースローンのコベナンツ（財務制限条項：DSCRやLTVの基準値）に抵触すると、配当停止や強制売却リスクが生じる。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 700000
+      },
+      {
+        id: 'preset-08',
+        title: '物件取得時デューデリジェンス（BDD/EDD）の勘所',
+        category: '建築・修繕管理',
+        highlight: '買収後に「想定外の是正工事費」で利回りが崩壊するのを防ぐ技術・法務調査',
+        metric: '調査期間目安：LOI（買付証明書）締結からクロージングまで 1〜2ヶ月程度',
+        practice: '遵法性違反（特に消防法・建築基準法・旅館業法）の有無と是正コスト算出が最重要',
+        mechanism: '取得前に弁護士（LDD）、会計士（FDD）、エンジニアリング会社（EDD/BDD：建物状況調査）、土壌汚染調査等を依頼。AMは調査レポートの重大リスクを抽出し、売買価格の減額交渉や売主負担での是正条件に落とし込む。',
+        risks: '既存不適格と違法建築の切り分け、増改築時の完了検査済証の欠如、消防設備の特例適用条件の失効などはファイナンス（銀行融資）が下りなくなる致命的リスクになる。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 800000
+      },
+      {
+        id: 'preset-09',
+        title: 'OTA依存度と直販比率・チャネルミックス',
+        category: 'オペレーション戦略',
+        highlight: '予約経路ごとの手数料コストを制御し、実質手残り（Net ADR）を高める視点',
+        metric: 'OTA送客手数料目安：国内系 8〜12% / 海外系 12〜18%程度',
+        practice: '自社サイト・会員プログラム比率を高めることがオペレーター選定の重要評価軸',
+        mechanism: 'OTA（Online Travel Agent：楽天トラベル、じゃらん、Booking.com、Expedia等）は集客力が高い反面、手数料がGOPを圧迫する。外資系チェーンや大手国内チェーンは強力なロイヤリティ会員基盤を持ち、手数料の低い直販比率を高める力を持つ。',
+        risks: 'インバウンド比率が極端に高いホテルは、為替変動や地政学リスク・渡航制限の影響をダイレクトに受けるため、顧客ポートフォリオのバランス監視が必要。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 900000
+      },
+      {
+        id: 'preset-10',
+        title: 'AMの年間業務サイクルとステークホルダー管理',
+        category: 'AM実務・役割',
+        highlight: '「投資家への説明責任」と「オペレーターへの牽制・支援」を両立する司令塔業務',
+        metric: '月次レポート確認 ＋ 四半期（Q）ごとの投資家レポート・レンダー報告が基本リズム',
+        practice: '次年度予算（Annual Budget）承認プロセス（毎年秋頃）がAM最大の山場',
+        mechanism: 'AMは自らホテルのフロントに立つのではなく、①投資家（エクイティ）②銀行（レンダー）③ホテル運営会社（オペレーター）④信託銀行・PM会社の間に立ち、事業計画（ビジネスプラン）の達成と出口戦略（売却タイミングの判断）を統括する。',
+        risks: 'オペレーターが出してくる次年度予算は保守的（達成しやすい低い目標）になりがちで、CAPEX予算は過大になりがち。数字の根拠を問い詰める姿勢が求められる。',
+        referenceUrl: '',
+        isAiGenerated: false,
+        memo: '',
+        qaHistory: [],
+        status: 'UNSET',
+        isArchived: false,
+        isUnread: false,
+        createdAt: Date.now() - 1000000
+      }
+    ];
+
+    // アプリケーション状態
+    let cards = [];
+    let expandedIds = new Set();
+    let currentPage = 'FEED'; // 'FEED' | 'THEMES' | 'FEEDBACK'
+    let selectedThemeCategory = '';
+    let currentFilter = 'ALL';
+    let searchQuery = '';
+    let sortModeIndex = 0; // 0: 現在の順序, 1: 未読・要復習優先, 2: 新着順, 3: カテゴリ順
+    const SORT_MODES = ['現在の順序', '未読・要復習優先', '新着順', 'カテゴリ順'];
+    let pendingDeleteId = null;
+    let askingCardIds = new Set(); // AI質問送信中のカードID
+    let aiIncludeArchive = true; // AI生成時にアーカイブ知識を含めるか
+
+    // 学習フィードバック＆パーソナライズ設定状態
+    let userPrefs = {
+      level: 'PRACTICAL', // 'BASIC' | 'PRACTICAL' | 'INTERVIEW'
+      focusNote: '',
+      aiTrendSummary: '',
+      aiTrendDate: '',
+      logs: []
+    };
+
+    // ==================== ストレージ・ユーティリティ ====================
+
+    function safeLoadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PREFS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userPrefs = { ...userPrefs, ...parsed };
+          if (!Array.isArray(userPrefs.logs)) userPrefs.logs = [];
+        }
+      } catch (e) {
+        // 読み込み失敗時はデフォルト値を使用
+      }
+    }
+
+    function safeSavePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(userPrefs));
+      } catch (e) {
+        showErrorBox('パーソナライズ設定の保存に失敗しました', e.message);
+      }
+    }
+
+    function getPersonalizeInstructionText() {
+      const levelMap = {
+        BASIC: '【解説レベル希望：基礎・用語重視】専門用語は噛み砕き、まずは全体構造と業界の当たり前をわかりやすく説明してください。',
+        PRACTICAL: '【解説レベル希望：実務・数字重視】現場で飛び交う基準値・目安数値や収支構造（NOI/GOP/CAPEX）への影響を重視して説明してください。',
+        INTERVIEW: '【解説レベル希望：面接・ケース対策】AM転職面接やケーススタディで問われる論点や実務判断に踏み込んで説明してください。'
+      };
+      let text = levelMap[userPrefs.level] || levelMap.PRACTICAL;
+      if (userPrefs.focusNote && userPrefs.focusNote.trim()) {
+        text += `\n【学習者からの個別リクエスト・重視点】${userPrefs.focusNote.trim()}`;
+      }
+      return text;
+    }
+
+    // ==================== Gemini API 直接呼び出し ====================
+
+    async function callGeminiApi(promptText) {
+      const apiKey = safeLoadApiKey();
+      if (!apiKey) {
+        throw new Error('Gemini APIキーが未設定です。右上の歯車アイコンからAPIキーを設定してください。');
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 1200
+          }
+        })
+      });
+
+      if (!response.ok) {
+        let errDetail = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          if (errJson.error && errJson.error.message) {
+            errDetail += `: ${errJson.error.message}`;
+          }
+        } catch (_) {}
+        throw new Error(errDetail);
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error('AIからの応答テキストが空でした。');
+      }
+      return text;
+    }
+
+    // カード内でのその場AI質問処理
+    async function handleAskQuestionOnCard(cardId, questionText) {
+      const q = (questionText || '').trim();
+      if (!q) {
+        showToast('質問内容を入力してください');
+        return;
+      }
+      const card = cards.find(c => c.id === cardId);
+      if (!card || askingCardIds.has(cardId)) return;
+
+      askingCardIds.add(cardId);
+      renderAllViews();
+
+      try {
+        const prompt = `あなたはホテル系オペレーショナルアセットの不動産アセットマネージャー（AM）です。
+学習者が以下の学習カードを読んで疑問を持ちました。前提知識を踏まえて、実務目線でわかりやすく簡潔に（250〜350文字程度で）回答してください。
+
+【学習中のカードテーマ】${card.title}
+【本質ポイント】${card.highlight}
+【基準指標】${card.metric}
+【解説内容】${card.mechanism}
+
+${getPersonalizeInstructionText()}
+
+【学習者からの質問】
+${q}`;
+
+        const answer = await callGeminiApi(prompt);
+        if (!Array.isArray(card.qaHistory)) card.qaHistory = [];
+        card.qaHistory.push({
+          id: 'qa-' + Date.now(),
+          q: q,
+          a: answer.trim(),
+          createdAt: Date.now()
+        });
+        card.isUnread = false;
+        safeSaveCards();
+        showToast('AIの回答をカードに保存しました');
+      } catch (err) {
+        showErrorBox('AIへの質問回答に失敗しました', err.message);
+      } finally {
+        askingCardIds.delete(cardId);
+        renderAllViews();
+      }
+    }
+
+    function safeSaveCards() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(cards));
+      } catch (e) {
+        showErrorBox('データの保存に失敗しました', e.message);
+      }
+    }
+
+    function safeLoadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            cards = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        // 読み込み失敗時はプリセットを使用
+      }
+      cards = JSON.parse(JSON.stringify(INITIAL_PRESET_CARDS));
+      safeSaveCards();
+    }
+
+    function safeLoadApiKey() {
+      try {
+        return localStorage.getItem(STORAGE_KEY_API) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function safeSaveApiKey(key) {
+      try {
+        localStorage.setItem(STORAGE_KEY_API, key.trim());
+        return true;
+      } catch (e) {
+        showErrorBox('APIキーの保存に失敗しました', e.message);
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyTextToClipboard(text, successMessage = 'コピーしました') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMessage);
+        }).catch(() => {
+          fallbackCopyText(text, successMessage);
+        });
+      } else {
+        fallbackCopyText(text, successMessage);
+      }
+    }
+
+    function fallbackCopyText(text, successMessage) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMessage);
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function showErrorBox(title, detail) {
+      const box = document.getElementById('error-box');
+      document.getElementById('error-box-title').textContent = title;
+      document.getElementById('error-box-detail').textContent = detail || '詳細情報なし';
+      box.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideErrorBox() {
+      document.getElementById('error-box').classList.add('hidden');
+    }
+
+    // 一番の強み（本質）バナー用SVGイラスト
+    function getStrengthBannerSvg() {
+      return `
+        <svg class="w-6 h-6 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="8" fill="#ccfbf1"/>
+          <path d="M8 20V11L14 7L20 11V20" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 20V15H16V20" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="11.5" r="1.2" fill="#0d9488"/>
+        </svg>
+      `;
+    }
+
+    // ==================== テーマ専用・汎用SVGインフォグラフィック図解エンジン ====================
+
+    function renderDiagramSvg(card) {
+      // プリセット10テーマ専用の精密インフォグラフィックSVG
+      switch (card.id) {
+        case 'preset-01': // MC・リース・FC比較図
+          return `
+            <svg viewBox="0 0 360 155" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="155" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">運営損益リスクと報酬構造の比較（左ほどオーナー負担大）</text>
+              <!-- MC -->
+              <rect x="12" y="30" width="106" height="114" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <rect x="12" y="30" width="106" height="22" rx="8" fill="#0d9488"/>
+              <text x="65" y="45" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">MC（運営受託）</text>
+              <text x="65" y="68" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">損益リスク：オーナー</text>
+              <path d="M65 74v16" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+              <rect x="20" y="92" width="90" height="22" rx="4" fill="#ccfbf1"/>
+              <text x="65" y="106" font-size="8.5" font-weight="bold" fill="#115e59" text-anchor="middle">売上2-4%+GOP5-10%</text>
+              <text x="65" y="132" font-size="8.5" fill="#475569" text-anchor="middle">外資ラグジュアリー主流</text>
+              <!-- リース -->
+              <rect x="127" y="30" width="106" height="114" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+              <rect x="127" y="30" width="106" height="22" rx="8" fill="#6366f1"/>
+              <text x="180" y="45" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">リース（賃貸借）</text>
+              <text x="180" y="68" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">損益リスク：運営会社</text>
+              <path d="M180 74v16" stroke="#6366f1" stroke-width="1.5"/>
+              <rect x="135" y="92" width="90" height="22" rx="4" fill="#e0e7ff"/>
+              <text x="180" y="106" font-size="8.5" font-weight="bold" fill="#3730a3" text-anchor="middle">固定賃料 / 変動賃料</text>
+              <text x="180" y="132" font-size="8.5" fill="#475569" text-anchor="middle">国内宿泊特化型に多い</text>
+              <!-- FC -->
+              <rect x="242" y="30" width="106" height="114" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+              <rect x="242" y="30" width="106" height="22" rx="8" fill="#64748b"/>
+              <text x="295" y="45" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">FC（フランチャイズ）</text>
+              <text x="295" y="68" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">損益リスク：オーナー</text>
+              <path d="M295 74v16" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="250" y="92" width="90" height="22" rx="4" fill="#f1f5f9"/>
+              <text x="295" y="106" font-size="8.5" font-weight="bold" fill="#334155" text-anchor="middle">ロイヤリティフィーのみ</text>
+              <text x="295" y="132" font-size="8.5" fill="#475569" text-anchor="middle">自力運営・別会社委託</text>
+            </svg>
+          `;
+
+        case 'preset-02': // RevPAR = ADR × OCC 面積図
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="150" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">RevPAR ＝ ADR（単価） × OCC（稼働率）の面積イメージ</text>
+              <!-- 全体枠（100%稼働×上限単価） -->
+              <rect x="36" y="32" width="180" height="90" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="3 3"/>
+              <!-- RevPAR実面積（ADR × OCC） -->
+              <rect x="36" y="54" width="144" height="68" rx="4" fill="#0d9488" fill-opacity="0.88"/>
+              <text x="108" y="86" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">RevPAR</text>
+              <text x="108" y="101" font-size="8.5" fill="#ccfbf1" text-anchor="middle">販売可能1室あたり売上</text>
+              <!-- 縦軸ラベル -->
+              <text x="28" y="88" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="end">ADR</text>
+              <text x="28" y="100" font-size="8" fill="#64748b" text-anchor="end">単価</text>
+              <!-- 横軸ラベル -->
+              <text x="108" y="136" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">OCC（稼働率 80%例）</text>
+              <text x="216" y="136" font-size="8" fill="#64748b" text-anchor="end">100%</text>
+              <!-- 右側ポイント解説 -->
+              <rect x="228" y="34" width="120" height="88" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="236" y="52" font-size="9" font-weight="bold" fill="#0d9488">例1: 単価1.5万×80%</text>
+              <text x="236" y="65" font-size="9" font-weight="bold" fill="#0f172a">→ RevPAR 12,000円</text>
+              <line x1="236" y1="74" x2="340" y2="74" stroke="#e2e8f0"/>
+              <text x="236" y="89" font-size="9" font-weight="bold" fill="#6366f1">例2: 単価1.2万×100%</text>
+              <text x="236" y="102" font-size="9" font-weight="bold" fill="#0f172a">→ RevPAR 12,000円</text>
+              <text x="236" y="115" font-size="7.5" fill="#64748b">※清掃費が少ない例1が利益大</text>
+            </svg>
+          `;
+
+        case 'preset-03': // GOP・NOIウォーターフォール図
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="150" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">ホテルPL構造：オペレーター責任（GOP）とオーナー領域（NOI）</text>
+              <!-- 営業収益バー -->
+              <rect x="18" y="34" width="58" height="96" rx="4" fill="#0f172a"/>
+              <text x="47" y="78" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">営業収益</text>
+              <text x="47" y="90" font-size="8" fill="#cbd5e1" text-anchor="middle">100%</text>
+              <!-- 部門・管理経費 -->
+              <rect x="86" y="34" width="54" height="58" rx="4" fill="#fca5a5"/>
+              <text x="113" y="60" font-size="8.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">運営経費</text>
+              <text x="113" y="72" font-size="7.5" fill="#7f1d1d" text-anchor="middle">人件・光熱費</text>
+              <!-- GOP -->
+              <rect x="150" y="92" width="58" height="38" rx="4" fill="#0d9488"/>
+              <text x="179" y="110" font-size="9.5" font-weight="bold" fill="#ffffff" text-anchor="middle">GOP</text>
+              <text x="179" y="122" font-size="7.5" fill="#ccfbf1" text-anchor="middle">運営実力値</text>
+              <!-- 境界線 -->
+              <line x1="215" y1="28" x2="215" y2="136" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="215" y="145" font-size="8" font-weight="bold" fill="#4f46e5" text-anchor="middle">▲ 責任境界線</text>
+              <!-- オーナー費用 -->
+              <rect x="224" y="92" width="54" height="16" rx="3" fill="#fde68a"/>
+              <text x="251" y="103" font-size="7.5" font-weight="bold" fill="#78350f" text-anchor="middle">税・保険・FF&E</text>
+              <!-- NOI -->
+              <rect x="288" y="108" width="56" height="22" rx="4" fill="#4f46e5"/>
+              <text x="316" y="122" font-size="9.5" font-weight="bold" fill="#ffffff" text-anchor="middle">NOI</text>
+            </svg>
+          `;
+
+        case 'preset-04': // FF&E vs CAPEX 区分・時間軸図
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="150" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">FF&Eリザーブ（動産・内装） vs CAPEX（建物・設備）</text>
+              <!-- 上段：FF&E -->
+              <rect x="12" y="30" width="336" height="50" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.2"/>
+              <rect x="18" y="36" width="84" height="38" rx="6" fill="#ccfbf1"/>
+              <text x="60" y="53" font-size="9.5" font-weight="bold" fill="#115e59" text-anchor="middle">FF&E積立</text>
+              <text x="60" y="66" font-size="8" fill="#0f766e" text-anchor="middle">売上の3〜5%</text>
+              <text x="112" y="49" font-size="9" font-weight="bold" fill="#0f172a">対象：家具・カーペット・TV・厨房機器</text>
+              <text x="112" y="63" font-size="8.5" fill="#475569">周期：5〜8年 / 原資：運営口座の積立金から支出</text>
+              <!-- 下段：CAPEX -->
+              <rect x="12" y="88" width="336" height="52" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+              <rect x="18" y="94" width="84" height="40" rx="6" fill="#e0e7ff"/>
+              <text x="60" y="111" font-size="9.5" font-weight="bold" fill="#3730a3" text-anchor="middle">CAPEX</text>
+              <text x="60" y="124" font-size="8" fill="#4338ca" text-anchor="middle">PM知見が直結!</text>
+              <text x="112" y="108" font-size="9" font-weight="bold" fill="#0f172a">対象：外壁・屋上防水・空調熱源・昇降機</text>
+              <text x="112" y="122" font-size="8.5" fill="#475569">周期：12〜20年 / 原資：オーナー別途拠出（ER精査）</text>
+            </svg>
+          `;
+
+        case 'preset-05': // NOI ÷ Cap Rate バリュエーション図
+          return `
+            <svg viewBox="0 0 360 145" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="145" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">収益還元法（直接還元法）：物件価格が決まるメカニズム</text>
+              <!-- 分子 NOI -->
+              <rect x="20" y="34" width="120" height="40" rx="8" fill="#0d9488"/>
+              <text x="80" y="52" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">NOI（純営業収益）</text>
+              <text x="80" y="65" font-size="8" fill="#ccfbf1" text-anchor="middle">例：年間 2.0億円</text>
+              <!-- 割り算バー -->
+              <line x1="20" y1="82" x2="140" y2="82" stroke="#0f172a" stroke-width="2"/>
+              <!-- 分母 Cap Rate -->
+              <rect x="20" y="90" width="120" height="40" rx="8" fill="#4f46e5"/>
+              <text x="80" y="108" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">Cap Rate（利回り）</text>
+              <text x="80" y="121" font-size="8" fill="#e0e7ff" text-anchor="middle">例：4.0%（0.04）</text>
+              <!-- イコール矢印 -->
+              <text x="160" y="87" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">＝</text>
+              <!-- 物件価格 -->
+              <rect x="180" y="40" width="166" height="84" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+              <text x="263" y="62" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">物件評価額：50.0億円</text>
+              <line x1="192" y1="72" x2="334" y2="72" stroke="#e2e8f0"/>
+              <text x="263" y="88" font-size="8.5" font-weight="bold" fill="#0d9488" text-anchor="middle">▲ NOIが1,000万増えると +2.5億円</text>
+              <text x="263" y="103" font-size="8.5" font-weight="bold" fill="#4f46e5" text-anchor="middle">▲ Cap Rateが0.2%下がると +2.6億円</text>
+              <text x="263" y="116" font-size="7.5" fill="#64748b" text-anchor="middle">※CAPEX削減はNCF・出口価格を押し上げる</text>
+            </svg>
+          `;
+
+        case 'preset-06': // 宿泊特化 vs フルサービス比較図
+          return `
+            <svg viewBox="0 0 360 145" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="145" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">ホテルタイプ別の売上構成と損益構造の違い</text>
+              <!-- 宿泊特化型 -->
+              <rect x="14" y="30" width="160" height="104" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="94" y="47" font-size="9.5" font-weight="bold" fill="#0d9488" text-anchor="middle">宿泊特化型（リミテッド）</text>
+              <rect x="24" y="56" width="124" height="18" rx="4" fill="#0d9488"/>
+              <text x="86" y="68" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">客室売上 85〜95%</text>
+              <rect x="150" y="56" width="14" height="18" rx="3" fill="#cbd5e1"/>
+              <text x="94" y="92" font-size="8.5" font-weight="bold" fill="#0f172a" text-anchor="middle">GOPマージン：35〜45%（高収益）</text>
+              <text x="94" y="107" font-size="8" fill="#475569" text-anchor="middle">・少人数運営で損益分岐点が低い</text>
+              <text x="94" y="121" font-size="8" fill="#475569" text-anchor="middle">・J-REIT・機関投資家に人気</text>
+              <!-- フルサービス型 -->
+              <rect x="186" y="30" width="160" height="104" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+              <text x="266" y="47" font-size="9.5" font-weight="bold" fill="#4f46e5" text-anchor="middle">フルサービス型（シティ・リゾート）</text>
+              <rect x="196" y="56" width="70" height="18" rx="4" fill="#6366f1"/>
+              <text x="231" y="68" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">客室 50%</text>
+              <rect x="268" y="56" width="68" height="18" rx="4" fill="#f59e0b"/>
+              <text x="302" y="68" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">料飲・宴会50%</text>
+              <text x="266" y="92" font-size="8.5" font-weight="bold" fill="#0f172a" text-anchor="middle">GOPマージン：15〜25%（高固定費）</text>
+              <text x="266" y="107" font-size="8" fill="#475569" text-anchor="middle">・ADRは高いが人件費・原価も重い</text>
+              <text x="266" y="121" font-size="8" fill="#475569" text-anchor="middle">・宴会場→客室転換がバリューアップ策</text>
+            </svg>
+          `;
+
+        case 'preset-07': // GK-TK不動産証券化スキーム図
+          return `
+            <svg viewBox="0 0 360 155" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="155" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">ホテル私募ファンドの王道「GK-TK＋信託受益権」スキーム図</text>
+              <!-- 投資家 -->
+              <rect x="14" y="32" width="94" height="36" rx="6" fill="#e0e7ff" stroke="#4f46e5"/>
+              <text x="61" y="48" font-size="8.5" font-weight="bold" fill="#312e81" text-anchor="middle">投資家（TK出資）</text>
+              <text x="61" y="60" font-size="7.5" fill="#4338ca" text-anchor="middle">エクイティ 30〜50%</text>
+              <!-- 銀行 -->
+              <rect x="14" y="96" width="94" height="36" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+              <text x="61" y="112" font-size="8.5" font-weight="bold" fill="#1e293b" text-anchor="middle">銀行（レンダー）</text>
+              <text x="61" y="124" font-size="7.5" fill="#475569" text-anchor="middle">LTV 50〜70%融資</text>
+              <!-- 矢印 -->
+              <path d="M108 50h26M108 114h26" stroke="#475569" stroke-width="1.5"/>
+              <!-- SPC (GK) -->
+              <rect x="136" y="48" width="92" height="72" rx="8" fill="#0d9488"/>
+              <text x="182" y="72" font-size="9.5" font-weight="bold" fill="#ffffff" text-anchor="middle">SPC（合同会社）</text>
+              <text x="182" y="86" font-size="8" fill="#ccfbf1" text-anchor="middle">信託受益権を保有</text>
+              <rect x="144" y="95" width="76" height="18" rx="4" fill="#115e59"/>
+              <text x="182" y="107" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">AMが運用指図</text>
+              <!-- 矢印 -->
+              <path d="M228 84h24" stroke="#0d9488" stroke-width="1.5"/>
+              <!-- 信託銀行・ホテル -->
+              <rect x="254" y="48" width="94" height="72" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="301" y="70" font-size="8.5" font-weight="bold" fill="#0f172a" text-anchor="middle">信託受託者</text>
+              <text x="301" y="82" font-size="7.5" fill="#64748b" text-anchor="middle">（信託銀行）</text>
+              <line x1="262" y1="90" x2="340" y2="90" stroke="#e2e8f0"/>
+              <text x="301" y="105" font-size="8.5" font-weight="bold" fill="#0d9488" text-anchor="middle">ホテル不動産・運営</text>
+              <text x="301" y="116" font-size="7" fill="#64748b" text-anchor="middle">※工事発注主体は信託銀行</text>
+            </svg>
+          `;
+
+        case 'preset-08': // BDD/EDD デューデリジェンスの勘所図
+          return `
+            <svg viewBox="0 0 360 145" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="145" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">取得前DD（BDD/EDD）における建築PM視点の3大チェック軸</text>
+              <!-- 1. 遵法性 -->
+              <rect x="12" y="32" width="106" height="98" rx="8" fill="#ffffff" stroke="#ef4444" stroke-width="1.4"/>
+              <text x="65" y="50" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">① 遵法性リスク</text>
+              <text x="65" y="68" font-size="8" fill="#334155" text-anchor="middle">・検査済証の有無</text>
+              <text x="65" y="82" font-size="8" fill="#334155" text-anchor="middle">・消防法/旅館業法</text>
+              <text x="65" y="96" font-size="8" fill="#334155" text-anchor="middle">・既存不適格と違法</text>
+              <rect x="20" y="106" width="90" height="16" rx="4" fill="#fee2e2"/>
+              <text x="65" y="117" font-size="7.5" font-weight="bold" fill="#991b1b" text-anchor="middle">融資NG直結項目</text>
+              <!-- 2. ER精査 -->
+              <rect x="127" y="32" width="106" height="98" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+              <text x="180" y="50" font-size="9.5" font-weight="bold" fill="#0f766e" text-anchor="middle">② ER（修繕費）精査</text>
+              <text x="180" y="68" font-size="8" fill="#334155" text-anchor="middle">・過大見積の適正化</text>
+              <text x="180" y="82" font-size="8" fill="#334155" text-anchor="middle">・緊急修繕vs先送り</text>
+              <text x="180" y="96" font-size="8" fill="#334155" text-anchor="middle">・設備更新の妥当性</text>
+              <rect x="135" y="106" width="90" height="16" rx="4" fill="#ccfbf1"/>
+              <text x="180" y="117" font-size="7.5" font-weight="bold" fill="#115e59" text-anchor="middle">建築PM最大の武器</text>
+              <!-- 3. 価格交渉 -->
+              <rect x="242" y="32" width="106" height="98" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.4"/>
+              <text x="295" y="50" font-size="9.5" font-weight="bold" fill="#3730a3" text-anchor="middle">③ 売買条件への反映</text>
+              <text x="295" y="68" font-size="8" fill="#334155" text-anchor="middle">・是正費の売買減額</text>
+              <text x="295" y="82" font-size="8" fill="#334155" text-anchor="middle">・売主負担での是正</text>
+              <text x="295" y="96" font-size="8" fill="#334155" text-anchor="middle">・瑕疵担保/表明保証</text>
+              <rect x="250" y="106" width="90" height="16" rx="4" fill="#e0e7ff"/>
+              <text x="295" y="117" font-size="7.5" font-weight="bold" fill="#3730a3" text-anchor="middle">クロージング前交渉</text>
+            </svg>
+          `;
+
+        case 'preset-09': // OTA vs 直販チャネルミックス図
+          return `
+            <svg viewBox="0 0 360 140" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="140" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">予約チャネル別の手数料コストと実質手残り（Net ADR）</text>
+              <!-- 自社直販 -->
+              <text x="16" y="48" font-size="9" font-weight="bold" fill="#0f172a">自社直販・会員</text>
+              <rect x="106" y="34" width="225" height="22" rx="4" fill="#0d9488"/>
+              <text x="218" y="48" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">実質手残り 約95〜98%（システム費のみ）</text>
+              <!-- 国内OTA -->
+              <text x="16" y="80" font-size="9" font-weight="bold" fill="#0f172a">国内OTA</text>
+              <rect x="106" y="66" width="198" height="22" rx="4" fill="#14b8a6"/>
+              <text x="205" y="80" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">手残り 88〜92%</text>
+              <rect x="306" y="66" width="25" height="22" rx="4" fill="#fca5a5"/>
+              <text x="318" y="80" font-size="7.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">10%</text>
+              <!-- 海外OTA -->
+              <text x="16" y="112" font-size="9" font-weight="bold" fill="#0f172a">海外OTA</text>
+              <rect x="106" y="98" width="182" height="22" rx="4" fill="#6366f1"/>
+              <text x="197" y="112" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">手残り 82〜88%</text>
+              <rect x="290" y="98" width="41" height="22" rx="4" fill="#f87171"/>
+              <text x="310" y="112" font-size="7.5" font-weight="bold" fill="#ffffff" text-anchor="middle">12-18%</text>
+            </svg>
+          `;
+
+        case 'preset-10': // AMステークホルダー司令塔図
+          return `
+            <svg viewBox="0 0 360 150" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="150" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">AMは4者の利害を調整し「事業計画と出口」を統括する司令塔</text>
+              <!-- 中央 AM -->
+              <circle cx="180" cy="84" r="34" fill="#0d9488"/>
+              <text x="180" y="81" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">AM</text>
+              <text x="180" y="94" font-size="7.5" fill="#ccfbf1" text-anchor="middle">司令塔</text>
+              <!-- 左上：投資家 -->
+              <rect x="14" y="34" width="106" height="36" rx="8" fill="#ffffff" stroke="#4f46e5"/>
+              <text x="67" y="49" font-size="8.5" font-weight="bold" fill="#312e81" text-anchor="middle">投資家（エクイティ）</text>
+              <text x="67" y="61" font-size="7.5" fill="#475569" text-anchor="middle">IRR・配当最大化を要求</text>
+              <line x1="120" y1="56" x2="148" y2="72" stroke="#4f46e5" stroke-width="1.5"/>
+              <!-- 左下：銀行 -->
+              <rect x="14" y="98" width="106" height="36" rx="8" fill="#ffffff" stroke="#64748b"/>
+              <text x="67" y="113" font-size="8.5" font-weight="bold" fill="#1e293b" text-anchor="middle">銀行（レンダー）</text>
+              <text x="67" y="125" font-size="7.5" fill="#475569" text-anchor="middle">元利返済・DSCR監視</text>
+              <line x1="120" y1="112" x2="148" y2="96" stroke="#64748b" stroke-width="1.5"/>
+              <!-- 右上：オペレーター -->
+              <rect x="240" y="34" width="106" height="36" rx="8" fill="#ffffff" stroke="#0d9488"/>
+              <text x="293" y="49" font-size="8.5" font-weight="bold" fill="#115e59" text-anchor="middle">ホテル運営会社</text>
+              <text x="293" y="61" font-size="7.5" fill="#475569" text-anchor="middle">予算牽制・CAPEX審査</text>
+              <line x1="240" y1="56" x2="212" y2="72" stroke="#0d9488" stroke-width="1.5"/>
+              <!-- 右下：信託・PM -->
+              <rect x="240" y="98" width="106" height="36" rx="8" fill="#ffffff" stroke="#f59e0b"/>
+              <text x="293" y="113" font-size="8.5" font-weight="bold" fill="#92400e" text-anchor="middle">信託銀行・PM/ゼネコン</text>
+              <text x="293" y="125" font-size="7.5" fill="#475569" text-anchor="middle">修繕実行・遵法性管理</text>
+              <line x1="240" y1="112" x2="212" y2="96" stroke="#f59e0b" stroke-width="1.5"/>
+            </svg>
+          `;
+
+        default: {
+          // AI生成カード・手動追加カード向けの自動構造化SVG図解
+          const d = card.diagram || {};
+          const nodes = Array.isArray(d.nodes) && d.nodes.length >= 2
+            ? d.nodes.slice(0, 3)
+            : [
+                { label: '前提・構造', desc: (card.metric || '基準・指標').slice(0, 18) },
+                { label: 'AM判断軸', desc: (card.highlight || '収益・リスク評価').slice(0, 18) },
+                { label: '実務の勘所', desc: (card.practice || 'リスク・収支管理').slice(0, 18) }
+              ];
+          const caption = escapeHtml(d.caption || `${card.title} の構造フロー図`);
+
+          return `
+            <svg viewBox="0 0 360 125" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="125" rx="12" fill="#f8fafc"/>
+              <text x="12" y="20" font-size="10" font-weight="bold" fill="#0f172a">${caption}</text>
+              ${nodes.map((node, idx) => {
+                const x = 12 + idx * 116;
+                const colors = [
+                  { bg: '#ccfbf1', stroke: '#0d9488', title: '#115e59' },
+                  { bg: '#e0e7ff', stroke: '#4f46e5', title: '#312e81' },
+                  { bg: '#fef3c7', stroke: '#d97706', title: '#92400e' }
+                ][idx % 3];
+                return `
+                  <g>
+                    <rect x="${x}" y="32" width="104" height="78" rx="8" fill="#ffffff" stroke="${colors.stroke}" stroke-width="1.4"/>
+                    <rect x="${x}" y="32" width="104" height="22" rx="8" fill="${colors.bg}"/>
+                    <text x="${x + 52}" y="46" font-size="9" font-weight="bold" fill="${colors.title}" text-anchor="middle">${escapeHtml((node.label || '').slice(0, 12))}</text>
+                    <text x="${x + 52}" y="72" font-size="8.5" font-weight="bold" fill="#1e293b" text-anchor="middle">${escapeHtml((node.desc || '').slice(0, 13))}</text>
+                    <text x="${x + 52}" y="86" font-size="8" fill="#64748b" text-anchor="middle">${escapeHtml((node.desc || '').slice(13, 26))}</text>
+                    ${idx < nodes.length - 1 ? `<path d="M${x + 106} 71h8" stroke="#64748b" stroke-width="1.5"/>` : ''}
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          `;
+        }
+      }
+    }
+
+    // AI新規テーマカード生成処理
+    async function handleGenerateAiCard() {
+      const topic = document.getElementById('ai-topic-input').value.trim();
+      if (!topic) {
+        showToast('調べたいテーマを入力してください');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-ai');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>図解・カード生成中...</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        const archivedTitles = cards.filter(c => c.isArchived).map(c => c.title);
+        let archiveInstruction = '';
+        if (archivedTitles.length > 0) {
+          if (aiIncludeArchive) {
+            archiveInstruction = `\n【アーカイブ済（習得済）テーマの扱い：含める（別切り口で発展）】\n学習者は既に「${archivedTitles.join('、')}」を習得してアーカイブに格納しています。これらと関連する内容であっても完全に切り捨てず、切り口・視点（応用ケース、裏側のリスク、数値シミュレーション、別の利害関係者視点など）を変えた新鮮な切り口で解説を作成してください。`;
+          } else {
+            archiveInstruction = `\n【アーカイブ済（習得済）テーマの扱い：含めない（新規のみ）】\n学習者は既に「${archivedTitles.join('、')}」を習得済みです。これらと内容が重複する基礎解説は避け、まだ学んでいない新しい領域・概念に絞って解説を作成してください。`;
+          }
+        }
+
+        const prompt = `あなたはホテル系オペレーショナルアセットの不動産アセットマネージャー（AM）です。
+ホテルAMへの転身を目指す学習者向けに、テーマ「${topic}」の図解中心学習カードをJSON形式で1件生成してください。
+${archiveInstruction}
+${getPersonalizeInstructionText()}
+
+【厳守ルール】
+- 出力は純粋なJSONオブジェクトのみ（マークダウンのコードブロック記号 \`\`\`json は含めない）。
+- 不明な数値や確実性の低い事実・URLは推測で埋めず、空文字 "" または "未取得" にすること。
+- 以下のキー構造を厳守すること：
+{
+  "title": "テーマ・用語の正式名称",
+  "category": "契約形態・構造 / 運営KPI・数値基準 / 建築・修繕管理 / 投資・バリュエーション / ファイナンス・スキーム / オペレーション戦略 のいずれか",
+  "highlight": "AM視点での最重要本質（45文字以内の一言サマリー）",
+  "metric": "業界で基準となる指標・計算式・目安数値（不明な場合は「未取得」）",
+  "practice": "実務の勘所・業界の当たり前（45文字以内）",
+  "diagram": {
+    "caption": "図解のタイトル（25文字以内）",
+    "nodes": [
+      { "label": "ステップ1見出し(10文字以内)", "desc": "要点テキスト(22文字以内)" },
+      { "label": "ステップ2見出し(10文字以内)", "desc": "要点テキスト(22文字以内)" },
+      { "label": "ステップ3見出し(10文字以内)", "desc": "要点テキスト(22文字以内)" }
+    ]
+  },
+  "mechanism": "図解の補足ポイント（箇条書き3点・合計150文字以内で簡潔に）",
+  "risks": "現場で見落としやすい注意点・リスク（100〜150文字）"
+}`;
+
+        const rawText = await callGeminiApi(prompt);
+        const cleanedJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        const newCard = {
+          id: 'ai-' + Date.now(),
+          title: parsed.title || topic,
+          category: parsed.category || 'AI調査テーマ',
+          highlight: parsed.highlight || 'AM視点での本質ポイント',
+          metric: parsed.metric || '未取得',
+          practice: parsed.practice || '未取得',
+          diagram: parsed.diagram || null,
+          mechanism: parsed.mechanism || '未取得',
+          risks: parsed.risks || '',
+          referenceUrl: '',
+          isAiGenerated: true,
+          memo: '',
+          qaHistory: [],
+          status: 'UNSET',
+          isArchived: false,
+          isUnread: true,
+          createdAt: Date.now()
+        };
+
+        cards.unshift(newCard);
+        expandedIds.add(newCard.id);
+        safeSaveCards();
+        closeModal('modal-ai');
+        document.getElementById('ai-topic-input').value = '';
+        renderAllViews();
+        showToast('図解付き学習カードを追加しました');
+      } catch (err) {
+        showErrorBox('AIカードの生成に失敗しました', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ==================== 描画・フィルタ・ソート ====================
+
+    function getFilteredCards() {
+      return cards.filter(card => {
+        if (currentFilter === 'ARCHIVED') {
+          if (!card.isArchived) return false;
+        } else {
+          // アーカイブ済カードは「アーカイブ済」フィルタ以外では非表示にして枚数を減らす
+          if (card.isArchived) return false;
+          if (currentFilter === 'UNREAD' && !card.isUnread) return false;
+          if (currentFilter === 'MASTERED' && card.status !== 'MASTERED') return false;
+          if (currentFilter === 'REVIEW' && card.status !== 'REVIEW') return false;
+        }
+
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase();
+          const qaText = (card.qaHistory || []).map(x => `${x.q} ${x.a}`).join(' ');
+          const haystack = [
+            card.title,
+            card.category,
+            card.highlight,
+            card.metric,
+            card.practice,
+            card.mechanism,
+            card.risks,
+            card.memo,
+            qaText
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // 単一カードのHTML生成（全体流し読み・テーマ別集中で共通利用）
+    function buildCardHtml(card) {
+      const isExpanded = expandedIds.has(card.id);
+      const isAsking = askingCardIds.has(card.id);
+      const unreadBorderClass = card.isUnread ? 'border-l-4 border-l-indigo-500' : '';
+      const qaCount = Array.isArray(card.qaHistory) ? card.qaHistory.length : 0;
+
+      let statusBadge = '';
+      if (card.status === 'MASTERED') {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i>習得済</span>`;
+      } else if (card.status === 'REVIEW') {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>要復習</span>`;
+      } else {
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">未評価</span>`;
+      }
+
+      const dispMetric = card.metric && card.metric.trim() ? escapeHtml(card.metric) : '<span class="text-slate-400">未取得</span>';
+      const dispPractice = card.practice && card.practice.trim() ? escapeHtml(card.practice) : '<span class="text-slate-400">未取得</span>';
+      const dispMechanism = card.mechanism && card.mechanism.trim() ? escapeHtml(card.mechanism) : '未取得';
+      const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent('ホテル アセットマネジメント ' + card.title)}`;
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 ${unreadBorderClass} shadow-xs overflow-hidden transition-all" data-card-id="${escapeHtml(card.id)}">
+          <!-- 常時表示エリア（タップで開閉） -->
+          <div class="card-header-toggle p-4 cursor-pointer select-none active:bg-slate-50/80 transition" data-id="${escapeHtml(card.id)}">
+            
+            <!-- 1. 重要メタ情報 -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${card.isUnread ? `<span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold tracking-wide">NEW</span>` : ''}
+                ${card.isArchived ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-slate-700 text-white text-[10px] font-bold"><i data-lucide="archive" class="w-2.5 h-2.5"></i>アーカイブ</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(card.category || 'ホテルAM')}</span>
+                ${card.isAiGenerated ? `<span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-semibold border border-teal-100">AI生成</span>` : ''}
+                ${qaCount > 0 ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold"><i data-lucide="message-circle-question" class="w-3 h-3"></i>Q&A ${qaCount}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${statusBadge}
+                <span class="p-1 text-slate-400">
+                  <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- タイトル -->
+            <h3 class="text-base font-bold text-slate-900 leading-snug mb-2.5">${escapeHtml(card.title)}</h3>
+
+            <!-- 2. 一番の強み（SVGイラスト付きバナー） -->
+            <div class="flex items-center gap-2.5 bg-teal-50/80 border border-teal-100 rounded-xl px-3 py-2 mb-3">
+              ${getStrengthBannerSvg()}
+              <p class="text-xs font-bold text-teal-950 leading-snug line-clamp-2">${escapeHtml(card.highlight || 'AM視点の本質未設定')}</p>
+            </div>
+
+            <!-- 3. 評価・事実の2列コンパクトサマリー -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <div class="text-[10px] font-bold text-slate-400 mb-0.5">重要指標・基準値</div>
+                <div class="font-semibold text-slate-800 line-clamp-2 leading-snug">${dispMetric}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <div class="text-[10px] font-bold text-slate-400 mb-0.5">実務の勘所・慣習</div>
+                <div class="font-semibold text-slate-800 line-clamp-2 leading-snug">${dispPractice}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 展開詳細エリア（初期は折りたたみ） -->
+          ${isExpanded ? `
+            <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 bg-slate-50/50">
+              
+              <!-- ★ ビジュアル図解パネル（最優先表示） -->
+              <div class="bg-white rounded-2xl border border-teal-200/80 p-2.5 shadow-2xs space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800">
+                    <i data-lucide="layout-template" class="w-3.5 h-3.5 text-teal-600"></i>
+                    <span>構造インフォグラフィック図解</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400">全体像・関係性</span>
+                </div>
+                <div class="overflow-hidden rounded-xl border border-slate-100">
+                  ${renderDiagramSvg(card)}
+                </div>
+              </div>
+
+              <!-- 仕組み・業界常識（図解の補足） -->
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-teal-600"></i>
+                  <span>図解のポイント補足</span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200/80 whitespace-pre-wrap">${dispMechanism}</p>
+              </div>
+
+              <!-- 現場での注意点・リスク -->
+              ${card.risks && card.risks.trim() ? `
+                <div class="space-y-1">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>現場の注意点・リスク</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed bg-amber-50/60 p-3 rounded-xl border border-amber-200/70 whitespace-pre-wrap">${escapeHtml(card.risks)}</p>
+                </div>
+              ` : ''}
+
+              <!-- マイ学習メモ -->
+              ${card.memo && card.memo.trim() ? `
+                <div class="space-y-1">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                    <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span>マイ学習メモ</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-indigo-100 whitespace-pre-wrap">${escapeHtml(card.memo)}</p>
+                </div>
+              ` : ''}
+
+              <!-- ★ その場でAIに質問＆Q&A履歴セクション -->
+              <div class="bg-white rounded-2xl border border-indigo-200/90 p-3 space-y-2.5 shadow-2xs">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-900">
+                    <i data-lucide="message-circle-question" class="w-4 h-4 text-indigo-600"></i>
+                    <span>このテーマについてその場でAIに質問</span>
+                  </div>
+                  <span class="text-[10px] text-slate-400">回答は自動保存</span>
+                </div>
+
+                <!-- 過去のQ&A履歴 -->
+                ${qaCount > 0 ? `
+                  <div class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+                    ${card.qaHistory.map(qa => `
+                      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                          <p class="font-bold text-indigo-900 leading-snug">Q. ${escapeHtml(qa.q)}</p>
+                          <button type="button" class="btn-delete-qa p-1 text-slate-400 hover:text-rose-600 shrink-0" data-card-id="${escapeHtml(card.id)}" data-qa-id="${escapeHtml(qa.id)}" title="このQ&Aを削除">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed whitespace-pre-wrap border-t border-slate-200/60 pt-1.5">${escapeHtml(qa.a)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- クイック質問チップ -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <button type="button" class="btn-quick-q px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-medium shrink-0" data-card-id="${escapeHtml(card.id)}" data-q="実務の収支（NOIやキャッシュフロー）にどう影響しますか？">収支への影響は？</button>
+                  <button type="button" class="btn-quick-q px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-medium shrink-0" data-card-id="${escapeHtml(card.id)}" data-q="現場でよくある失敗事例やトラブルの具体例を教えてください。">よくある失敗事例は？</button>
+                </div>
+
+                <!-- 質問入力フォーム -->
+                <div class="flex gap-1.5">
+                  <input type="text" class="qa-input-field flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" data-card-id="${escapeHtml(card.id)}" placeholder="疑問を入力（例：FF&EとCAPEXの境界が曖昧な時は？）" ${isAsking ? 'disabled' : ''} />
+                  <button type="button" class="btn-ask-ai px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 flex items-center gap-1 disabled:opacity-50" data-card-id="${escapeHtml(card.id)}" ${isAsking ? 'disabled' : ''}>
+                    ${isAsking ? `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>回答中</span>` : `<i data-lucide="send" class="w-3.5 h-3.5"></i><span>質問</span>`}
+                  </button>
+                </div>
+              </div>
+
+              <!-- 外部確認リンク群（Google検索確認＋URLコピー補助） -->
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                ${card.referenceUrl && card.referenceUrl.trim() ? `
+                  <a href="${escapeHtml(card.referenceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-teal-700 hover:bg-teal-50">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>参考URL</span>
+                  </a>
+                  <button type="button" class="btn-copy-url inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-100" data-url="${escapeHtml(card.referenceUrl)}">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>URLコピー</span>
+                  </button>
+                ` : ''}
+                <a href="${googleSearchUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-teal-600"></i>
+                  <span>Google検索で確認</span>
+                </a>
+                <button type="button" class="btn-copy-url inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-100" data-url="${googleSearchUrl}">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>URLコピー</span>
+                </button>
+              </div>
+
+              <!-- 学習評価＆アーカイブ格納・編集・削除アクション（評価を押してもカード順は固定） -->
+              <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" class="btn-set-status inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold transition ${card.status === 'MASTERED' ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50'}" data-id="${escapeHtml(card.id)}" data-status="MASTERED">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>習得済</span>
+                  </button>
+                  <button type="button" class="btn-set-status inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold transition ${card.status === 'REVIEW' ? 'bg-amber-500 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-amber-50'}" data-id="${escapeHtml(card.id)}" data-status="REVIEW">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>要復習</span>
+                  </button>
+                  <button type="button" class="btn-toggle-archive inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold transition ${card.isArchived ? 'bg-slate-700 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}" data-id="${escapeHtml(card.id)}">
+                    <i data-lucide="${card.isArchived ? 'archive-restore' : 'archive'}" class="w-3.5 h-3.5"></i>
+                    <span>${card.isArchived ? '一覧へ戻す' : 'アーカイブ格納'}</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn-edit-card p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100" data-id="${escapeHtml(card.id)}" aria-label="編集">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" class="btn-delete-card p-2 rounded-xl bg-white border border-slate-200 text-rose-600 hover:bg-rose-50" data-id="${escapeHtml(card.id)}" aria-label="削除">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // ページ切り替え制御
+    function switchPage(pageName) {
+      currentPage = pageName;
+      document.getElementById('page-feed').classList.toggle('hidden', pageName !== 'FEED');
+      document.getElementById('page-themes').classList.toggle('hidden', pageName !== 'THEMES');
+      document.getElementById('page-feedback').classList.toggle('hidden', pageName !== 'FEEDBACK');
+      document.getElementById('btn-sort').classList.toggle('hidden', pageName !== 'FEED');
+
+      document.querySelectorAll('.page-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.page === pageName;
+        if (isActive) {
+          btn.classList.add('bg-white', 'text-teal-700', 'shadow-xs', 'font-bold');
+          btn.classList.remove('text-slate-600', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-white', 'text-teal-700', 'shadow-xs', 'font-bold');
+          btn.classList.add('text-slate-600', 'font-semibold');
+        }
+      });
+
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      if (currentPage === 'FEED') {
+        renderCards();
+      } else if (currentPage === 'THEMES') {
+        renderThemePage();
+      } else if (currentPage === 'FEEDBACK') {
+        renderFeedbackPage();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCards() {
+      const listEl = document.getElementById('card-list');
+      const emptyEl = document.getElementById('empty-state');
+      const countInfoEl = document.getElementById('list-count-info');
+      const masteredInfoEl = document.getElementById('mastered-count-info');
+      const unreadInfoEl = document.getElementById('unread-count-info');
+
+      const filtered = getFilteredCards();
+      const activeCards = cards.filter(c => !c.isArchived);
+      const archivedCount = cards.filter(c => c.isArchived).length;
+      const totalUnread = activeCards.filter(c => c.isUnread).length;
+      const totalMastered = cards.filter(c => c.status === 'MASTERED').length;
+
+      countInfoEl.textContent = currentFilter === 'ARCHIVED'
+        ? `アーカイブ済 ${filtered.length} 件`
+        : `未格納 ${filtered.length} / ${activeCards.length} 件（格納済 ${archivedCount}）`;
+      masteredInfoEl.textContent = `習得 ${totalMastered}/${cards.length}`;
+      unreadInfoEl.textContent = totalUnread > 0 ? `未読 ${totalUnread}` : '';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map(card => buildCardHtml(card)).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // PAGE 2: テーマ別集中学習ページの描画
+    function renderThemePage() {
+      const gridEl = document.getElementById('theme-selector-grid');
+      const listEl = document.getElementById('theme-focused-list');
+      const badgeEl = document.getElementById('theme-progress-badge');
+
+      const activeCards = cards.filter(c => !c.isArchived);
+      const categories = [...new Set(activeCards.map(c => c.category || 'その他'))];
+      if (categories.length === 0) {
+        gridEl.innerHTML = '';
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8 bg-white rounded-2xl border border-slate-200">未格納のカードはありません（すべてアーカイブ済みです）</p>';
+        badgeEl.textContent = '0件';
+        return;
+      }
+
+      if (!selectedThemeCategory || !categories.includes(selectedThemeCategory)) {
+        selectedThemeCategory = categories[0];
+      }
+
+      gridEl.innerHTML = categories.map(cat => {
+        const allCatCards = cards.filter(c => (c.category || 'その他') === cat);
+        const catActiveCards = activeCards.filter(c => (c.category || 'その他') === cat);
+        const mastered = allCatCards.filter(c => c.status === 'MASTERED').length;
+        const unread = catActiveCards.filter(c => c.isUnread).length;
+        const isSelected = cat === selectedThemeCategory;
+        const pct = Math.round((mastered / allCatCards.length) * 100);
+
+        return `
+          <button type="button" class="btn-select-theme text-left p-2.5 rounded-xl border transition ${isSelected ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'}" data-category="${escapeHtml(cat)}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-xs font-bold truncate">${escapeHtml(cat)}</span>
+              ${unread > 0 ? `<span class="px-1.5 py-0.2 rounded bg-indigo-500 text-white text-[9px] font-bold shrink-0">未読${unread}</span>` : ''}
+            </div>
+            <div class="flex items-center justify-between text-[10px] ${isSelected ? 'text-teal-100' : 'text-slate-500'}">
+              <span>残${catActiveCards.length}枚 (習得${pct}%)</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const targetCards = activeCards.filter(c => (c.category || 'その他') === selectedThemeCategory);
+      badgeEl.textContent = `${selectedThemeCategory}: 残り ${targetCards.length}枚`;
+
+      listEl.innerHTML = targetCards.map(card => buildCardHtml(card)).join('');
+    }
+
+    // PAGE 3: 学習フィードバック＆パーソナライズ調整ページの描画
+    function renderFeedbackPage() {
+      const statsEl = document.getElementById('feedback-stats-grid');
+      const barsEl = document.getElementById('feedback-category-bars');
+
+      const total = cards.length;
+      const mastered = cards.filter(c => c.status === 'MASTERED').length;
+      const review = cards.filter(c => c.status === 'REVIEW').length;
+      const totalQa = cards.reduce((acc, c) => acc + (Array.isArray(c.qaHistory) ? c.qaHistory.length : 0), 0);
+
+      statsEl.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+          <div class="text-[10px] font-bold text-slate-400">総テーマ</div>
+          <div class="text-base font-extrabold text-slate-800">${total}</div>
+        </div>
+        <div class="bg-teal-50/70 rounded-xl p-2 border border-teal-100">
+          <div class="text-[10px] font-bold text-teal-600">習得済み</div>
+          <div class="text-base font-extrabold text-teal-700">${mastered}</div>
+        </div>
+        <div class="bg-amber-50/70 rounded-xl p-2 border border-amber-100">
+          <div class="text-[10px] font-bold text-amber-600">要復習</div>
+          <div class="text-base font-extrabold text-amber-700">${review}</div>
+        </div>
+        <div class="bg-indigo-50/70 rounded-xl p-2 border border-indigo-100">
+          <div class="text-[10px] font-bold text-indigo-600">AI質問数</div>
+          <div class="text-base font-extrabold text-indigo-700">${totalQa}</div>
+        </div>
+      `;
+
+      const categories = [...new Set(cards.map(c => c.category || 'その他'))];
+      barsEl.innerHTML = categories.map(cat => {
+        const catCards = cards.filter(c => (c.category || 'その他') === cat);
+        const catMastered = catCards.filter(c => c.status === 'MASTERED').length;
+        const pct = catCards.length > 0 ? Math.round((catMastered / catCards.length) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-semibold text-slate-700">${escapeHtml(cat)}</span>
+              <span class="text-slate-500">${catMastered}/${catCards.length} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // AI傾向診断結果の反映
+      const trendBox = document.getElementById('ai-trend-result-box');
+      if (userPrefs.aiTrendSummary) {
+        trendBox.classList.remove('hidden');
+        document.getElementById('ai-trend-text').textContent = userPrefs.aiTrendSummary;
+        document.getElementById('ai-trend-date').textContent = userPrefs.aiTrendDate || '';
+      } else {
+        trendBox.classList.add('hidden');
+      }
+
+      // パーソナライズレベルボタンの状態更新
+      document.querySelectorAll('.pref-level-btn').forEach(btn => {
+        const isSelected = btn.dataset.level === userPrefs.level;
+        if (isSelected) {
+          btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        } else {
+          btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        }
+      });
+      document.getElementById('pref-focus-note').value = userPrefs.focusNote || '';
+
+      // フィードバックログ一覧
+      const logListEl = document.getElementById('feedback-log-list');
+      if (!userPrefs.logs || userPrefs.logs.length === 0) {
+        logListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">まだフィードバックコメントはありません</p>`;
+      } else {
+        logListEl.innerHTML = userPrefs.logs.map(log => `
+          <div class="flex items-start justify-between gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 text-xs">
+            <div class="space-y-0.5">
+              <p class="text-slate-800 leading-snug">${escapeHtml(log.text)}</p>
+              <span class="text-[10px] text-slate-400">${escapeHtml(log.date)}</span>
+            </div>
+            <button type="button" class="btn-delete-log p-1 text-slate-400 hover:text-rose-600 shrink-0" data-log-id="${escapeHtml(log.id)}">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // AI学習傾向診断の実行
+    async function handleAnalyzeLearningTrend() {
+      const btn = document.getElementById('btn-ai-analyze-trend');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>分析中...</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        const summaryLines = cards.map(c => `- [${c.category}] ${c.title} (状態:${c.status}, 未読:${c.isUnread}, 質問数:${(c.qaHistory || []).length})`).join('\n');
+        const recentQuestions = cards.flatMap(c => (c.qaHistory || []).map(q => `「${c.title}」への質問: ${q.q}`)).slice(-8).join('\n');
+        const recentLogs = (userPrefs.logs || []).slice(0, 5).map(l => l.text).join('\n');
+
+        const prompt = `あなたは建築PMからホテルAMへの転身を支援するメンターです。
+学習者の現在の学習進捗と質問傾向から、客観的な傾向分析と「次に優先して押さえるべき学習アドバイス」を300文字程度で簡潔に提示してください。
+
+【現在のカード習得状況】
+${summaryLines}
+
+【最近のAI質問履歴】
+${recentQuestions || 'まだ質問履歴なし'}
+
+【学習者のフィードバックコメント】
+${recentLogs || 'なし'}
+${getPersonalizeInstructionText()}`;
+
+        const result = await callGeminiApi(prompt);
+        userPrefs.aiTrendSummary = result.trim();
+        userPrefs.aiTrendDate = new Date().toLocaleDateString('ja-JP');
+        safeSavePrefs();
+        renderFeedbackPage();
+        if (window.lucide) lucide.createIcons();
+        showToast('学習傾向の診断を更新しました');
+      } catch (err) {
+        showErrorBox('AI傾向診断に失敗しました', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ==================== クイズ（業界常識チェック） ====================
+
+    let quizPool = [];
+    let currentQuizIndex = 0;
+    let quizRevealed = false;
+
+    function openQuizModal() {
+      // アーカイブ済（習得済）のカードのみを出題対象とする
+      const archived = cards.filter(c => c.isArchived || c.status === 'MASTERED');
+      if (archived.length === 0) {
+        showToast('まずはカードを「習得済（アーカイブ）」にしてから開始しましょう');
+        return;
+      }
+      quizPool = shuffleArray(archived);
+      currentQuizIndex = 0;
+      quizRevealed = false;
+      renderQuizCard();
+      openModal('modal-quiz');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderQuizCard() {
+      const bodyEl = document.getElementById('quiz-body');
+      const card = quizPool[currentQuizIndex];
+      if (!card) return;
+
+      bodyEl.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-indigo-600">Q. ${currentQuizIndex + 1} / ${quizPool.length}</span>
+            <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100 text-[10px] font-bold">アーカイブ（習得済）から出題</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${escapeHtml(card.category || 'ホテルAM')}</span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+          <p class="text-[11px] font-bold text-slate-400">このテーマの「AM視点の本質」と「基準数値・勘所」を説明できますか？</p>
+          <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(card.title)}</h3>
+        </div>
+
+        ${!quizRevealed ? `
+          <button type="button" id="btn-quiz-reveal" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            答え・ポイントを表示する
+          </button>
+        ` : `
+          <div class="space-y-3 animate-fadeIn">
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 space-y-1">
+              <div class="text-[11px] font-bold text-teal-700">AM視点の最重要本質</div>
+              <p class="text-sm font-bold text-teal-950">${escapeHtml(card.highlight)}</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold text-slate-400 mb-1">重要指標・基準値</div>
+                <p class="font-semibold text-slate-800">${escapeHtml(card.metric || '未取得')}</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold text-slate-400 mb-1">実務の勘所・慣習</div>
+                <p class="font-semibold text-slate-800">${escapeHtml(card.practice || '未取得')}</p>
+              </div>
+            </div>
+
+            <div class="pt-2 grid grid-cols-2 gap-2">
+              <button type="button" class="btn-quiz-rate py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100" data-status="REVIEW">
+                要復習（一覧へ戻す）
+              </button>
+              <button type="button" class="btn-quiz-rate py-3 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700" data-status="MASTERED">
+                定着OK（アーカイブ維持）
+              </button>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // ==================== モーダル制御 ====================
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openEditModal(card = null) {
+      const titleEl = document.getElementById('modal-edit-title');
+      if (card) {
+        titleEl.textContent = '学習カードを編集';
+        document.getElementById('edit-id').value = card.id;
+        document.getElementById('edit-title').value = card.title || '';
+        document.getElementById('edit-category').value = card.category || '';
+        document.getElementById('edit-highlight').value = card.highlight || '';
+        document.getElementById('edit-metric').value = card.metric || '';
+        document.getElementById('edit-practice').value = card.practice || '';
+        document.getElementById('edit-mechanism').value = card.mechanism || '';
+        document.getElementById('edit-risks').value = card.risks || '';
+        document.getElementById('edit-url').value = card.referenceUrl || '';
+        document.getElementById('edit-memo').value = card.memo || '';
+      } else {
+        titleEl.textContent = '学習ノートを追加';
+        document.getElementById('form-edit-card').reset();
+        document.getElementById('edit-id').value = '';
+      }
+      openModal('modal-edit');
+    }
+
+    // ==================== イベント初期化 ====================
+
+    function initEvents() {
+      // エラーボックス閉じる
+      document.getElementById('btn-close-error').addEventListener('click', hideErrorBox);
+
+      // 検索入力
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCards();
+      });
+
+      // フィルタチップ
+      document.getElementById('filter-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-chip');
+        if (!btn) return;
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+          chip.classList.remove('bg-teal-600', 'text-white');
+          chip.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+        });
+        btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+        btn.classList.add('bg-teal-600', 'text-white');
+        renderCards();
+      });
+
+      // 手動並び替えボタン（評価時に自動ソートしない設計）
+      document.getElementById('btn-sort').addEventListener('click', () => {
+        sortModeIndex = (sortModeIndex + 1) % SORT_MODES.length;
+        const mode = SORT_MODES[sortModeIndex];
+        document.getElementById('sort-label').textContent = mode;
+
+        if (sortModeIndex === 1) {
+          // 未読・要復習優先
+          const weight = (c) => (c.isUnread ? 0 : c.status === 'REVIEW' ? 1 : c.status === 'UNSET' ? 2 : 3);
+          cards.sort((a, b) => weight(a) - weight(b));
+        } else if (sortModeIndex === 2) {
+          // 新着順
+          cards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        } else if (sortModeIndex === 3) {
+          // カテゴリ順
+          cards.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'ja'));
+        }
+        safeSaveCards();
+        renderAllViews();
+        showToast(`並び順を変更：${mode}`);
+      });
+
+      // 上部3ページタブ切り替え
+      document.querySelectorAll('.page-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchPage(btn.dataset.page);
+        });
+      });
+
+      // テーマ別集中ページのテーマ選択
+      document.getElementById('theme-selector-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-select-theme');
+        if (!btn) return;
+        selectedThemeCategory = btn.dataset.category;
+        renderThemePage();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // フィードバックページのイベント群
+      document.getElementById('pref-level-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pref-level-btn');
+        if (!btn) return;
+        userPrefs.level = btn.dataset.level;
+        renderFeedbackPage();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btn-save-preferences').addEventListener('click', () => {
+        userPrefs.focusNote = document.getElementById('pref-focus-note').value.trim();
+        safeSavePrefs();
+        showToast('パーソナライズ方針を保存しました');
+      });
+
+      document.getElementById('btn-add-feedback-log').addEventListener('click', () => {
+        const inputEl = document.getElementById('input-feedback-log');
+        const text = inputEl.value.trim();
+        if (!text) {
+          showToast('コメントを入力してください');
+          return;
+        }
+        userPrefs.logs.unshift({
+          id: 'log-' + Date.now(),
+          text,
+          date: new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        });
+        inputEl.value = '';
+        safeSavePrefs();
+        renderFeedbackPage();
+        if (window.lucide) lucide.createIcons();
+        showToast('フィードバックを記録しました');
+      });
+
+      document.getElementById('feedback-log-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.btn-delete-log');
+        if (!delBtn) return;
+        userPrefs.logs = userPrefs.logs.filter(l => l.id !== delBtn.dataset.logId);
+        safeSavePrefs();
+        renderFeedbackPage();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btn-ai-analyze-trend').addEventListener('click', handleAnalyzeLearningTrend);
+
+      // カード一覧内のイベント委譲（全体流し読み・テーマ別集中の両方に対応）
+      function handleCardContainerClick(e) {
+        // 1. カード開閉トグル（閲覧で未読解除）
+        const toggleHeader = e.target.closest('.card-header-toggle');
+        if (toggleHeader) {
+          const id = toggleHeader.dataset.id;
+          if (expandedIds.has(id)) {
+            expandedIds.delete(id);
+          } else {
+            expandedIds.add(id);
+            const target = cards.find(c => c.id === id);
+            if (target && target.isUnread) {
+              target.isUnread = false;
+              safeSaveCards();
+            }
+          }
+          renderAllViews();
+          return;
+        }
+
+        // 2. 評価ステータス変更（「習得済」は自動的にアーカイブ格納も連動）
+        const statusBtn = e.target.closest('.btn-set-status');
+        if (statusBtn) {
+          const id = statusBtn.dataset.id;
+          const nextStatus = statusBtn.dataset.status;
+          const target = cards.find(c => c.id === id);
+          if (target) {
+            target.status = target.status === nextStatus ? 'UNSET' : nextStatus;
+            target.isUnread = false;
+            if (target.status === 'MASTERED') {
+              target.isArchived = true;
+              expandedIds.delete(id);
+            } else if (target.status === 'REVIEW') {
+              target.isArchived = false;
+            }
+            safeSaveCards();
+            renderAllViews();
+            showToast(target.status === 'MASTERED' ? '習得済＆アーカイブに格納しました（常識チェック対象）' : target.status === 'REVIEW' ? '「要復習」にマークしました' : '評価を解除しました');
+          }
+          return;
+        }
+
+        // 2.5 アーカイブ格納 / 一覧へ戻すトグル
+        const archiveBtn = e.target.closest('.btn-toggle-archive');
+        if (archiveBtn) {
+          const id = archiveBtn.dataset.id;
+          const target = cards.find(c => c.id === id);
+          if (target) {
+            target.isArchived = !target.isArchived;
+            target.isUnread = false;
+            if (target.isArchived) {
+              target.status = 'MASTERED';
+              expandedIds.delete(id);
+            } else if (target.status === 'MASTERED') {
+              target.status = 'UNSET';
+            }
+            safeSaveCards();
+            renderAllViews();
+            showToast(target.isArchived ? 'アーカイブに格納しました（常識チェック対象）' : '通常一覧に戻しました');
+          }
+          return;
+        }
+
+        // 4. クイック質問チップ
+        const quickQBtn = e.target.closest('.btn-quick-q');
+        if (quickQBtn) {
+          const cardId = quickQBtn.dataset.cardId;
+          const qText = quickQBtn.dataset.q;
+          const articleEl = quickQBtn.closest('article');
+          const inputEl = articleEl ? articleEl.querySelector('.qa-input-field') : null;
+          if (inputEl) inputEl.value = qText;
+          handleAskQuestionOnCard(cardId, qText);
+          return;
+        }
+
+        // 4.5 AI質問送信ボタン
+        const askAiBtn = e.target.closest('.btn-ask-ai');
+        if (askAiBtn) {
+          const cardId = askAiBtn.dataset.cardId;
+          const articleEl = askAiBtn.closest('article');
+          const inputEl = articleEl ? articleEl.querySelector('.qa-input-field') : null;
+          const qText = inputEl ? inputEl.value : '';
+          handleAskQuestionOnCard(cardId, qText);
+          return;
+        }
+
+        // 5. Q&A履歴個別削除
+        const delQaBtn = e.target.closest('.btn-delete-qa');
+        if (delQaBtn) {
+          const cardId = delQaBtn.dataset.cardId;
+          const qaId = delQaBtn.dataset.qaId;
+          const card = cards.find(c => c.id === cardId);
+          if (card && Array.isArray(card.qaHistory)) {
+            card.qaHistory = card.qaHistory.filter(item => item.id !== qaId);
+            safeSaveCards();
+            renderAllViews();
+            showToast('Q&A履歴を削除しました');
+          }
+          return;
+        }
+
+        // 6. URLコピー補助ボタン
+        const copyUrlBtn = e.target.closest('.btn-copy-url');
+        if (copyUrlBtn) {
+          copyTextToClipboard(copyUrlBtn.dataset.url, 'URLをコピーしました');
+          return;
+        }
+
+        // 7. 編集ボタン
+        const editBtn = e.target.closest('.btn-edit-card');
+        if (editBtn) {
+          const card = cards.find(c => c.id === editBtn.dataset.id);
+          if (card) openEditModal(card);
+          return;
+        }
+
+        // 8. 削除確認モーダル起動
+        const delBtn = e.target.closest('.btn-delete-card');
+        if (delBtn) {
+          const card = cards.find(c => c.id === delBtn.dataset.id);
+          if (card) {
+            pendingDeleteId = card.id;
+            document.getElementById('delete-target-name').textContent = `「${card.title}」を削除します。この操作は取り消せません。`;
+            openModal('modal-delete');
+          }
+          return;
+        }
+      }
+
+      document.getElementById('card-list').addEventListener('click', handleCardContainerClick);
+      document.getElementById('theme-focused-list').addEventListener('click', handleCardContainerClick);
+
+      // カード内AI質問入力欄でのEnterキー送信対応
+      function handleCardContainerKeydown(e) {
+        if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qa-input-field')) {
+          e.preventDefault();
+          const cardId = e.target.dataset.cardId;
+          handleAskQuestionOnCard(cardId, e.target.value);
+        }
+      }
+      document.getElementById('card-list').addEventListener('keydown', handleCardContainerKeydown);
+      document.getElementById('theme-focused-list').addEventListener('keydown', handleCardContainerKeydown);
+
+      // 下部ナビゲーションバー
+      document.getElementById('nav-ai-research').addEventListener('click', () => {
+        const hasKey = !!safeLoadApiKey();
+        document.getElementById('ai-api-warning').classList.toggle('hidden', hasKey);
+        const archivedCount = cards.filter(c => c.isArchived).length;
+        document.getElementById('ai-archive-count-badge').textContent = `アーカイブ ${archivedCount}件`;
+        openModal('modal-ai');
+      });
+
+      // AIモーダル内のアーカイブ扱い切り替えボタン
+      document.getElementById('ai-archive-mode-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('.ai-archive-mode-btn');
+        if (!btn) return;
+        aiIncludeArchive = btn.dataset.mode === 'INCLUDE';
+        document.querySelectorAll('.ai-archive-mode-btn').forEach(b => {
+          const active = (b.dataset.mode === 'INCLUDE') === aiIncludeArchive;
+          if (active) {
+            b.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+            b.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+          } else {
+            b.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+            b.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+          }
+        });
+      });
+
+      document.getElementById('nav-manual-add').addEventListener('click', () => openEditModal(null));
+      document.getElementById('nav-quiz-mode').addEventListener('click', openQuizModal);
+
+      // AIモーダル内イベント
+      document.querySelectorAll('.ai-preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('ai-topic-input').value = chip.textContent;
+        });
+      });
+      document.getElementById('btn-run-ai').addEventListener('click', handleGenerateAiCard);
+      document.getElementById('btn-jump-settings').addEventListener('click', () => {
+        closeModal('modal-ai');
+        openSettingsModal();
+      });
+
+      // 手動追加・編集フォーム保存
+      document.getElementById('form-edit-card').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const payload = {
+          title: document.getElementById('edit-title').value.trim(),
+          category: document.getElementById('edit-category').value.trim() || 'ホテルAM',
+          highlight: document.getElementById('edit-highlight').value.trim(),
+          metric: document.getElementById('edit-metric').value.trim(),
+          practice: document.getElementById('edit-practice').value.trim(),
+          mechanism: document.getElementById('edit-mechanism').value.trim(),
+          risks: document.getElementById('edit-risks').value.trim(),
+          referenceUrl: document.getElementById('edit-url').value.trim(),
+          memo: document.getElementById('edit-memo').value.trim()
+        };
+
+        if (id) {
+          const existing = cards.find(c => c.id === id);
+          if (existing) {
+            Object.assign(existing, payload);
+          }
+          showToast('カードを更新しました');
+        } else {
+          const newCard = {
+            id: 'manual-' + Date.now(),
+            ...payload,
+            isAiGenerated: false,
+            qaHistory: [],
+            status: 'UNSET',
+            isArchived: false,
+            isUnread: true,
+            createdAt: Date.now()
+          };
+          cards.unshift(newCard);
+          expandedIds.add(newCard.id);
+          showToast('学習ノートを追加しました');
+        }
+        safeSaveCards();
+        closeModal('modal-edit');
+        renderAllViews();
+      });
+
+      // クイズモーダル内イベント
+      document.getElementById('quiz-body').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-quiz-reveal')) {
+          quizRevealed = true;
+          renderQuizCard();
+          return;
+        }
+        const rateBtn = e.target.closest('.btn-quiz-rate');
+        if (rateBtn) {
+          const nextStatus = rateBtn.dataset.status;
+          const currentCard = quizPool[currentQuizIndex];
+          const target = cards.find(c => c.id === currentCard.id);
+          if (target) {
+            target.status = nextStatus;
+            target.isUnread = false;
+            // クイズで「要復習」にした場合はアーカイブから一覧へ戻す
+            if (nextStatus === 'REVIEW') {
+              target.isArchived = false;
+            }
+            safeSaveCards();
+            renderAllViews();
+          }
+          if (currentQuizIndex + 1 < quizPool.length) {
+            currentQuizIndex++;
+            quizRevealed = false;
+            renderQuizCard();
+          } else {
+            closeModal('modal-quiz');
+            showToast('常識チェックが完了しました！');
+          }
+        }
+      });
+
+      // 設定モーダル関連
+      function openSettingsModal() {
+        document.getElementById('input-api-key').value = safeLoadApiKey();
+        document.getElementById('import-area').classList.add('hidden');
+        document.getElementById('reset-step-1').classList.remove('hidden');
+        document.getElementById('reset-step-2').classList.add('hidden');
+        openModal('modal-settings');
+      }
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+
+      document.getElementById('btn-save-apikey').addEventListener('click', () => {
+        const val = document.getElementById('input-api-key').value;
+        if (safeSaveApiKey(val)) {
+          showToast(val.trim() ? 'Gemini APIキーを端末内に保存しました' : 'APIキーをクリアしました');
+        }
+      });
+
+      // JSONコピー（APIキーは絶対に含めない）
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        const exportObj = {
+          app: 'hotel-am-study',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          cards: cards,
+          prefs: userPrefs
+        };
+        copyTextToClipboard(JSON.stringify(exportObj, null, 2), '学習データJSONをコピーしました（APIキー除外済）');
+      });
+
+      // JSONインポート表示切替・実行
+      document.getElementById('btn-toggle-import').addEventListener('click', () => {
+        document.getElementById('import-area').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-exec-import').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-import-json').value.trim();
+        if (!raw) {
+          showToast('JSON文字列を入力してください');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const importedCards = Array.isArray(parsed) ? parsed : parsed.cards;
+          if (!Array.isArray(importedCards)) {
+            throw new Error('有効なカード配列が見つかりません');
+          }
+          cards = importedCards;
+          if (parsed.prefs && typeof parsed.prefs === 'object') {
+            userPrefs = { ...userPrefs, ...parsed.prefs };
+            safeSavePrefs();
+          }
+          expandedIds.clear();
+          safeSaveCards();
+          renderAllViews();
+          closeModal('modal-settings');
+          showToast(`${cards.length}件の学習データをインポートしました`);
+        } catch (err) {
+          showErrorBox('JSONインポートに失敗しました', err.message);
+        }
+      });
+
+      // 初期データリセット（2段階確認）
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        document.getElementById('reset-step-1').classList.add('hidden');
+        document.getElementById('reset-step-2').classList.remove('hidden');
+      });
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        document.getElementById('reset-step-2').classList.add('hidden');
+        document.getElementById('reset-step-1').classList.remove('hidden');
+      });
+      document.getElementById('btn-reset-execute').addEventListener('click', () => {
+        cards = JSON.parse(JSON.stringify(INITIAL_PRESET_CARDS));
+        expandedIds.clear();
+        safeSaveCards();
+        renderAllViews();
+        closeModal('modal-settings');
+        showToast('初期データ（10テーマ）にリセットしました');
+      });
+
+      // 削除実行
+      document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          cards = cards.filter(c => c.id !== pendingDeleteId);
+          expandedIds.delete(pendingDeleteId);
+          pendingDeleteId = null;
+          safeSaveCards();
+          renderAllViews();
+          showToast('カードを削除しました');
+        }
+        closeModal('modal-delete');
+      });
+
+      // 汎用モーダル閉じるボタン＆背景タップ閉じる
+      document.querySelectorAll('.btn-close-modal').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.target));
+      });
+      document.querySelectorAll('[id^="modal-"]').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal.id);
+        });
+      });
+    }
+
+    // 起動処理
+    window.addEventListener('DOMContentLoaded', () => {
+      safeLoadCards();
+      safeLoadPrefs();
+      initEvents();
+      renderAllViews();
+    });
+  </script>
+</body>
+</html>
