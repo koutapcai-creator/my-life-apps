@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>子連れ宿プランナー｜2026.12 - 2027.03</title>
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="宿プランナー" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='white' stroke-width='4'/%3E%3Cpolygon points='32,18 38,32 32,46 26,32' fill='white'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    a, button { touch-action: manipulation; }
+    a svg, button svg { pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen safe-pb">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal-600 text-white shrink-0">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h1 class="text-base font-bold text-slate-900 truncate">子連れ宿プランナー</h1>
+            <p class="text-[11px] text-slate-500 truncate">2026年12月 〜 2027年3月末・オフピーク狙い</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-ai-settings" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition" title="Gemini API設定">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>API設定</span>
+        </button>
+        <button id="btn-open-add" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>宿追加</span>
+        </button>
+        <button id="btn-open-data" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" aria-label="データ管理・連携">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Summary Strip -->
+    <section id="summary-strip" class="grid grid-cols-4 gap-2"></section>
+
+    <!-- Tab: Discover & Learn -->
+    <section id="view-discover" class="space-y-4"></section>
+
+    <!-- Tab: Calendar -->
+    <section id="view-calendar" class="hidden space-y-4"></section>
+
+    <!-- Tab: List -->
+    <section id="view-list" class="hidden space-y-4"></section>
+
+    <!-- Tab: Family Profile -->
+    <section id="view-profile" class="hidden space-y-4"></section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button type="button" data-tab="discover" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span>提案・学習</span>
+      </button>
+      <button type="button" data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span>カレンダー</span>
+      </button>
+      <button type="button" data-tab="list" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="list-checks" class="w-5 h-5"></i>
+        <span>管理リスト</span>
+      </button>
+      <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>家族設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-card" class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="modal-title" class="text-sm font-bold text-slate-900"></h2>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-opacity max-w-[90vw] text-center"></div>
+
+  <script>
+    const STORAGE_KEY = 'kids_travel_planner_2026_v4';
+    const API_KEY_STORAGE = 'kids_travel_gemini_api_key_v1';
+
+    function getGeminiApiKey() {
+      try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+    }
+    function setGeminiApiKey(key) {
+      try {
+        if (key) localStorage.setItem(API_KEY_STORAGE, key.trim());
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+    }
+
+    const TAG_LABELS = {
+      welcome_baby: 'ウェルカムベビー',
+      kids_facility: 'キッズ設備充実',
+      private_bath: '貸切風呂あり',
+      pool_spa: 'プール・スパ',
+      buffet: '離乳食/バイキング',
+      onsen: '温泉あり',
+      near_tokyo: '都心から近場',
+      cospa: 'コスパ・お得狙い',
+      activity: '体験アクティビティ',
+      quiet_relax: '落ち着いた雰囲気'
+    };
+
+    const STATUS_META = {
+      unreviewed: { label: '未評価', bg: 'bg-slate-100', text: 'text-slate-700' },
+      candidate:  { label: '候補',   bg: 'bg-amber-100', text: 'text-amber-800' },
+      planned:    { label: '予約予定', bg: 'bg-sky-100', text: 'text-sky-800' },
+      reserved:   { label: '予約済', bg: 'bg-emerald-100', text: 'text-emerald-800' },
+      rejected:   { label: '不採用', bg: 'bg-rose-100', text: 'text-rose-700' }
+    };
+
+    const REJECT_REASONS = {
+      price: '予算オーバー',
+      distance: '移動が遠い',
+      facility: '設備・雰囲気が合わない',
+      schedule: '日程が合わない'
+    };
+
+    const DEFAULT_CRITERIA = [
+      { key: 'cospa',  label: '料金・お得度',   importance: 4, learnedBoost: 0 },
+      { key: 'kids',   label: '子ども設備',     importance: 4, learnedBoost: 0 },
+      { key: 'bath',   label: '風呂・温泉',     importance: 4, learnedBoost: 0 },
+      { key: 'meal',   label: '食事・離乳食',   importance: 3, learnedBoost: 0 },
+      { key: 'access', label: '移動の楽さ',     importance: 3, learnedBoost: 0 },
+      { key: 'room',   label: '客室の快適さ',   importance: 3, learnedBoost: 0 }
+    ];
+
+    const DEFAULT_FAMILY_PROFILE = {
+      adults: 2,
+      childrenAges: '4歳、1歳（テスト用架空データ）',
+      departureArea: '東京都品川区周辺（品川・青物横丁など）',
+      transport: '電車・特急または高速バス・車',
+      budgetPerNight: 45000,
+      intervalWeeks: 3,
+      mealPreference: 'バイキングまたは個室食、1歳向け離乳食・キッズメニュー希望',
+      roomBathPreference: '靴を脱いで過ごせる和室・和洋室、貸切風呂やベビーバスがあると安心',
+      memo: '休暇中のため平日オフピークのお得なプランを優先したい'
+    };
+
+    const INITIAL_HOTELS = [
+      {
+        id: 'mikazuki_ryugu',
+        highlightType: 'pool_spa',
+        highlightTitle: '全天候型プール＆お祭りランドで1日中遊べる',
+        name: '龍宮城スパホテル三日月（龍宮亭）',
+        area: '千葉県木更津市',
+        url: 'https://www.mikazuki.co.jp/ryugujo/ryugu/',
+        priceEstimate: '大人2名 38,280〜60,720円（1名 19,140〜30,360円／2〜3歳施設使用料4,400円）',
+        recommendedDates: '12月中旬・1/12〜2月末・3月上旬の火〜木（平日限定プラン狙い）',
+        accessRoute: '合計約85〜105分｜品川→木更津駅（電車約70〜90分）→無料送迎バス15分（駅徒歩なし）',
+        summary: '全室オーシャンビュー。屋内・屋外プール、お祭りランド、キッズコンセプトルームや電車・バスルームがあり、都心からアクアラインでアクセスしやすい。',
+        tags: ['kids_facility', 'pool_spa', 'buffet', 'near_tokyo', 'onsen'],
+        criteriaFacts: {
+          cospa: '大人2名38,280円〜（平日限定プランあり）',
+          kids: '屋内・屋外プール、お祭りランド、キッズルーム',
+          bath: '展望温泉（黄金風呂・銀風呂等）',
+          meal: '和洋中バイキング（ライブキッチン・デザート）',
+          access: '品川→電車70〜90分＋無料送迎15分（徒歩なし）',
+          room: '全室オーシャンビュー・電車/バスルームあり'
+        },
+        baseScores: { cospa: 3.5, kids: 4.8, bath: 4.0, meal: 4.0, access: 4.6, room: 3.8 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'epinard_nasu',
+        highlightType: 'welcome_baby',
+        highlightTitle: 'ウェルカムベビー認定客室＆室内プール完備',
+        name: 'ホテルエピナール那須',
+        area: '栃木県那須町',
+        url: 'https://www.epinard.jp/room/kids.html',
+        priceEstimate: '大人2名 30,450〜40,530円（1名 15,225〜20,265円／早割42で10%OFF等）',
+        recommendedDates: '1/12〜1/29・2月全般・3月上旬の火〜木（冬トク感謝祭等の閑散期）',
+        accessRoute: '合計約115〜120分｜品川→東京→那須塩原駅（電車約80〜85分）→無料送迎バス約30分（駅徒歩なし）',
+        summary: 'ウェルカムベビーのお宿認定のベビー＆キッズルームあり（角丸家具・ローベッド・電子レンジ・調乳ウォーマー・絵本/玩具）。温泉・室内プール・離乳食対応も充実。',
+        tags: ['welcome_baby', 'kids_facility', 'pool_spa', 'buffet', 'onsen'],
+        criteriaFacts: {
+          cospa: '大人2名30,450円〜（早割・冬トク割引あり）',
+          kids: 'ウェルカムベビー認定・室内プール・絵本玩具',
+          bath: '温泉大浴場・露天（ベビーバス等貸出あり）',
+          meal: '和洋中100種バイキング・離乳食対応',
+          access: '品川→電車80〜85分＋無料送迎30分（徒歩なし）',
+          room: '角丸家具・ローベッド・電子レンジ完備室あり'
+        },
+        baseScores: { cospa: 3.6, kids: 4.9, bath: 4.0, meal: 4.5, access: 3.0, room: 4.8 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'risonare_atami',
+        highlightType: 'activity',
+        highlightTitle: 'キッズスタジオ＆絶景ボールプール＋3歳以下無料',
+        name: '星野リゾート リゾナーレ熱海',
+        area: '静岡県熱海市',
+        url: 'https://hoshinoresorts.com/ja/hotels/risonareatami/sp/childrenservice/',
+        priceEstimate: '1名 23,150円〜（3歳以下ビュッフェ無料）',
+        recommendedDates: '1/13〜2月末の火〜木（梅まつり混雑ピーク・連休を外した平日）',
+        accessRoute: '合計約50〜65分（新幹線）／約110分（在来線）｜品川→熱海駅（新幹線35〜50分／在来線約96分）→無料送迎バス約15分（駅徒歩なし）',
+        summary: '海を見渡すキッズルーム（ボールプール・クライミングウォール）、幼児用プール、キッズスタジオやナーサリー、3歳以下・離乳食無料のビュッフェを完備。',
+        tags: ['kids_facility', 'pool_spa', 'buffet', 'onsen', 'activity'],
+        criteriaFacts: {
+          cospa: '1名23,150円〜（3歳以下・離乳食無料）',
+          kids: 'ボールプール・クライミング・幼児プール・託児',
+          bath: '海・夜景を望む半露天風呂',
+          meal: 'ビュッフェもぐもぐ（月齢別離乳食無料）',
+          access: '品川→新幹線35〜50分＋無料送迎15分（徒歩なし）',
+          room: 'ベビースイート・ベビーフレンドリープランあり'
+        },
+        baseScores: { cospa: 2.8, kids: 4.9, bath: 4.2, meal: 4.6, access: 4.0, room: 4.4 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'hakone_kowakien',
+        highlightType: 'private_bath',
+        highlightTitle: '予約制の貸切風呂7室＆ユネッサン隣接',
+        name: '箱根ホテル小涌園',
+        area: '神奈川県箱根町',
+        url: 'https://www.hakone-hotelkowakien.jp/family.html',
+        priceEstimate: '',
+        recommendedDates: '1/12〜2月末・3月上旬の火〜木（駅伝・連休・春休みを避けた平日）',
+        accessRoute: '合計約70〜105分｜品川→箱根湯本駅（電車約45〜80分）→登山バス約20分「小涌園」すぐ（バス停徒歩約1分）',
+        summary: 'ウェルカムベビーのお宿認定。靴を脱いで過ごせる客室、予約制の貸切風呂（7室）、生後5ヶ月からの離乳食・キッズコーナー完備ビュッフェ、ユネッサン隣接。',
+        tags: ['welcome_baby', 'private_bath', 'buffet', 'near_tokyo', 'onsen'],
+        criteriaFacts: {
+          cospa: '',
+          kids: 'ユネッサン・森の湯隣接、貸出備品充実',
+          bath: '貸切風呂7室（60分2,500円・おむつ可）',
+          meal: '生後5ヶ月〜離乳食・キッズコーナー付ビュッフェ',
+          access: '品川→電車45〜80分＋バス20分（バス停すぐ）',
+          room: 'ウェルカムベビー認定・靴を脱いで過ごせる客室'
+        },
+        baseScores: { cospa: 3.6, kids: 4.4, bath: 4.7, meal: 4.4, access: 4.3, room: 4.5 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'greenplaza_karuizawa',
+        highlightType: 'cospa',
+        highlightTitle: '軽井沢おもちゃ王国隣接＆フリーパス付で高コスパ',
+        name: 'ホテルグリーンプラザ軽井沢',
+        area: '群馬県嬬恋村（北軽井沢）',
+        url: 'https://www.hgp.co.jp/karuizawa/baby/',
+        priceEstimate: '1名 15,600円〜（フリーパス1日券付セット目安／0〜2歳施設使用料2,000円）',
+        recommendedDates: '12月中旬・1/12〜2月末の月〜木（冬季オフピーク平日）',
+        accessRoute: '合計約135〜145分｜品川→東京→軽井沢駅（電車約75〜85分）→無料送迎バス約60分（駅徒歩なし）',
+        summary: 'ウェルカムベビーのお宿認定「赤ちゃんルーム」、軽井沢おもちゃ王国隣接、キッズプレイルーム、天然温泉「暁の湯」、離乳食や豊富なレンタル備品あり。',
+        tags: ['welcome_baby', 'kids_facility', 'buffet', 'onsen', 'cospa'],
+        criteriaFacts: {
+          cospa: 'フリーパス付1泊15,600円〜（0〜2歳2,000円）',
+          kids: '軽井沢おもちゃ王国隣接・プレイルーム・授乳室',
+          bath: '天然温泉「暁の湯」（おむつ児入浴可・備品有）',
+          meal: '約70種バイキング・月齢別離乳食あり',
+          access: '品川→電車75〜85分＋無料送迎60分（徒歩なし）',
+          room: 'ウェルカムベビー認定「赤ちゃんルーム」（畳）'
+        },
+        baseScores: { cospa: 4.5, kids: 4.7, bath: 3.9, meal: 4.2, access: 2.8, room: 4.3 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'anda_no_mori',
+        highlightType: 'kids_facility',
+        highlightTitle: 'でんしゃルーム・無料カラオケ等館内遊びが充実',
+        name: 'アンダの森 伊豆いっぺき湖',
+        area: '静岡県伊東市',
+        url: 'https://www.andanomori.jp/kids_friendly/',
+        priceEstimate: '1名 17,800〜23,800円〜（1泊2食・無料カラオケ等付）',
+        recommendedDates: '1/12〜2月末の火〜木（平日オフピーク）',
+        accessRoute: '合計約105〜125分｜品川→伊東駅（新幹線+伊東線約72分／踊り子約95分）→無料送迎バス約30分（駅徒歩なし）',
+        summary: '屋内キッズルーム・でんしゃルーム・無料カラオケ・無料ランドリーなど館内遊びが充実。月齢別の離乳食やキッズメニューも揃う温泉リゾート。',
+        tags: ['kids_facility', 'buffet', 'onsen', 'activity', 'cospa'],
+        criteriaFacts: {
+          cospa: '17,800円〜（無料カラオケ・ランドリー等込）',
+          kids: '屋内キッズルーム・でんしゃルーム・ペダルカー',
+          bath: '温泉大浴場・貸切風呂あり',
+          meal: 'ビュッフェ・離乳食・フードカッター完備',
+          access: '品川→電車72〜95分＋無料送迎30分（徒歩なし）',
+          room: 'ベビー用品貸出充実・ヴィラに洗濯機あり'
+        },
+        baseScores: { cospa: 4.2, kids: 4.9, bath: 4.1, meal: 4.3, access: 3.3, room: 4.2 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'kamenoi_izukougen',
+        highlightType: 'quiet_relax',
+        highlightTitle: '相模湾を一望する高台＆伊豆高原温泉でゆったり',
+        name: '亀の井ホテル 伊豆高原',
+        area: '静岡県伊東市',
+        url: 'https://kamenoi-hotels.com/izukougen/',
+        priceEstimate: '大人1名 24,750円〜',
+        recommendedDates: '1/12〜2月中旬の火〜木（河津桜ピーク前の平日）',
+        accessRoute: '合計約105〜125分｜品川→伊豆高原駅（新幹線+伊東線約100分／踊り子約120分）→無料送迎バス約5分（駅徒歩なし）',
+        summary: '相模灘を望む高台のリゾートホテル。伊豆高原温泉の露天風呂と地元の海の幸・野菜を使った食事で、ゆったり落ち着いて過ごしやすい。',
+        tags: ['onsen', 'quiet_relax', 'buffet'],
+        criteriaFacts: {
+          cospa: '大人1名24,750円〜（公式最低価格保証）',
+          kids: '',
+          bath: '露天風呂・貸切風呂あり（異性混浴6歳以下）',
+          meal: '四季と伊豆の食材を使った2食付プラン中心',
+          access: '品川→電車100〜120分＋無料送迎5分（徒歩なし）',
+          room: '全55室・オーシャンビュー洋室中心'
+        },
+        baseScores: { cospa: 3.8, kids: 3.0, bath: 4.4, meal: 4.1, access: 3.3, room: 4.0 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      },
+      {
+        id: 'kamogawa_grand',
+        highlightType: 'welcome_baby',
+        highlightTitle: '認定ベビールーム＆貸切露天風呂＋シーワールド近接',
+        name: '鴨川グランドホテル',
+        area: '千葉県鴨川市',
+        url: 'https://www.kgh.ne.jp/04/guestroom/baby_kids/',
+        priceEstimate: '大人2名 36,600〜73,000円（1名 18,300〜36,500円／朝食付22,400円〜）',
+        recommendedDates: '12月中旬・1/12〜2月末・3月上旬の火〜木（平日お得狙い）',
+        accessRoute: '合計約135分（電車）／約121分（高速バス）｜品川→東京→安房鴨川駅（電車約125分）→駅徒歩10分（送迎有）',
+        summary: 'ウェルカムベビー認定客室「ベビーフレンドリールーム」、キッズスペース「わくわくひろば」、貸切露天風呂「海の湯」、月齢別離乳食、鴨川シーワールド近接。',
+        tags: ['welcome_baby', 'kids_facility', 'private_bath', 'buffet', 'near_tokyo', 'onsen'],
+        criteriaFacts: {
+          cospa: '大人2名36,600円〜（朝食付22,400円〜もあり）',
+          kids: 'わくわくひろば・鴨川シーワールド車2分',
+          bath: '温泉大浴場・貸切露天風呂「海の湯」（有料）',
+          meal: '月齢別離乳食・子どもメニュー10種・個室可',
+          access: '品川→電車約125分＋駅徒歩10分（高速バス徒歩1分）',
+          room: 'ウェルカムベビー認定客室（畳・レンジ完備）'
+        },
+        baseScores: { cospa: 3.7, kids: 4.7, bath: 4.5, meal: 4.5, access: 3.9, room: 4.6 },
+        userScores: {},
+        status: 'unreviewed',
+        rating: 0,
+        rejectReason: '',
+        checkIn: '',
+        nights: 1,
+        priceMemo: '',
+        note: ''
+      }
+    ];
+
+    const MONTHS = [
+      { key: '2026-12', year: 2026, month: 12, label: '2026年12月', note: '12月中旬までは平日お得・28日以降は年末年始ピーク' },
+      { key: '2027-01', year: 2027, month: 1,  label: '2027年1月',  note: '1/12以降の平日〜月末は冬の最安値が狙いやすい閑散期' },
+      { key: '2027-02', year: 2027, month: 2,  label: '2027年2月',  note: '2月は全体にお得なオフピーク（11日・23日の祝日周辺を除く）' },
+      { key: '2027-03', year: 2027, month: 3,  label: '2027年3月',  note: '3月上旬〜中旬平日が狙い目（20日以降は春休み・卒園旅で上昇）' }
+    ];
+
+    const PEAK_DATES = new Set([
+      '2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31',
+      '2027-01-01','2027-01-02','2027-01-03','2027-01-09','2027-01-10','2027-01-11',
+      '2027-02-11','2027-02-23','2027-03-20','2027-03-21','2027-03-22',
+      '2027-03-27','2027-03-28','2027-03-29','2027-03-30','2027-03-31'
+    ]);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.hotels) && Array.isArray(parsed.criteria)) {
+            return {
+              hotels: parsed.hotels,
+              criteria: parsed.criteria,
+              familyProfile: { ...DEFAULT_FAMILY_PROFILE, ...(parsed.familyProfile || {}) },
+              activeTab: parsed.activeTab || 'discover',
+              calendarMonth: parsed.calendarMonth || '2026-12',
+              listFilter: parsed.listFilter || 'all',
+              searchQuery: '',
+              discoverFilter: parsed.discoverFilter || 'all',
+              selectedDate: parsed.selectedDate || '2026-12-15',
+              feedbackCount: parsed.feedbackCount || 0,
+              showCriteriaEditor: Boolean(parsed.showCriteriaEditor),
+              discoverOrder: Array.isArray(parsed.discoverOrder) ? parsed.discoverOrder : [],
+              needsResortHint: false,
+              isAiLoading: false,
+              lastAiError: '',
+              expandedIds: {}
+            };
+          }
+        }
+      } catch (e) {}
+      return {
+        hotels: JSON.parse(JSON.stringify(INITIAL_HOTELS)),
+        criteria: JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
+        familyProfile: { ...DEFAULT_FAMILY_PROFILE },
+        activeTab: 'discover',
+        calendarMonth: '2026-12',
+        listFilter: 'all',
+        searchQuery: '',
+        discoverFilter: 'all',
+        selectedDate: '2026-12-15',
+        feedbackCount: 0,
+        showCriteriaEditor: false,
+        discoverOrder: [],
+        needsResortHint: false,
+        expandedIds: {}
+      };
+    }
+
+    let state = loadState();
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          hotels: state.hotels,
+          criteria: state.criteria,
+          familyProfile: state.familyProfile,
+          activeTab: state.activeTab,
+          calendarMonth: state.calendarMonth,
+          listFilter: state.listFilter,
+          discoverFilter: state.discoverFilter,
+          selectedDate: state.selectedDate,
+          feedbackCount: state.feedbackCount,
+          showCriteriaEditor: state.showCriteriaEditor,
+          discoverOrder: state.discoverOrder
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getHotelCriterionScore(hotel, key) {
+      if (hotel.userScores && typeof hotel.userScores[key] === 'number' && hotel.userScores[key] > 0) {
+        return hotel.userScores[key];
+      }
+      if (hotel.baseScores && typeof hotel.baseScores[key] === 'number') {
+        return hotel.baseScores[key];
+      }
+      return 3.5;
+    }
+
+    function getEffectiveWeight(crit) {
+      return Math.max(0.5, Number(crit.importance || 3) + Number(crit.learnedBoost || 0));
+    }
+
+    function calcMatchScore(hotel) {
+      let weightedSum = 0;
+      let totalWeight = 0;
+      state.criteria.forEach(c => {
+        const w = getEffectiveWeight(c);
+        const s = getHotelCriterionScore(hotel, c.key);
+        weightedSum += w * (s / 5);
+        totalWeight += w;
+      });
+      if (totalWeight <= 0) return 70;
+      return Math.max(35, Math.min(99, Math.round((weightedSum / totalWeight) * 100)));
+    }
+
+    function calcUserAverageRating(hotel) {
+      const vals = state.criteria
+        .map(c => (hotel.userScores && hotel.userScores[c.key]) ? Number(hotel.userScores[c.key]) : 0)
+        .filter(v => v > 0);
+      if (!vals.length) return hotel.rating || 0;
+      return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
+    }
+
+    function syncDiscoverOrder(forceResort = false) {
+      if (forceResort || !state.discoverOrder.length) {
+        state.discoverOrder = state.hotels
+          .slice()
+          .sort((a, b) => calcMatchScore(b) - calcMatchScore(a))
+          .map(h => h.id);
+        state.needsResortHint = false;
+      } else {
+        const known = new Set(state.discoverOrder);
+        const missing = state.hotels.filter(h => !known.has(h.id)).map(h => h.id);
+        if (missing.length) {
+          state.discoverOrder = [...missing, ...state.discoverOrder];
+        }
+      }
+    }
+
+    function retrainPreferencesFromHotel(hotel, targetStatus, rejectReason) {
+      const isPositive = targetStatus === 'candidate' || targetStatus === 'planned' || targetStatus === 'reserved';
+      const isNegative = targetStatus === 'rejected';
+
+      state.criteria.forEach(c => {
+        const userVal = hotel.userScores && hotel.userScores[c.key] ? Number(hotel.userScores[c.key]) : 0;
+        const baseVal = getHotelCriterionScore(hotel, c.key);
+        const refVal = userVal || baseVal;
+
+        if (userVal >= 4 && isPositive) {
+          c.learnedBoost = Math.min(2.0, Number((c.learnedBoost + 0.25).toFixed(2)));
+        } else if (userVal > 0 && userVal <= 2 && isNegative) {
+          c.learnedBoost = Math.min(2.0, Number((c.learnedBoost + 0.2).toFixed(2)));
+        } else if (isPositive && refVal >= 4.2) {
+          c.learnedBoost = Math.min(2.0, Number((c.learnedBoost + 0.15).toFixed(2)));
+        } else if (isNegative && refVal >= 4.2 && userVal === 0) {
+          c.learnedBoost = Math.max(-1.5, Number((c.learnedBoost - 0.12).toFixed(2)));
+        }
+      });
+
+      if (isNegative && rejectReason) {
+        if (rejectReason === 'price' && state.criteria[0]) state.criteria[0].learnedBoost = Math.min(2.0, Number((state.criteria[0].learnedBoost + 0.35).toFixed(2)));
+        if (rejectReason === 'distance' && state.criteria[4]) state.criteria[4].learnedBoost = Math.min(2.0, Number((state.criteria[4].learnedBoost + 0.35).toFixed(2)));
+        if (rejectReason === 'facility' && state.criteria[1]) state.criteria[1].learnedBoost = Math.min(2.0, Number((state.criteria[1].learnedBoost + 0.3).toFixed(2)));
+      }
+    }
+
+    function setHotelCriterionScore(hotelId, critKey, score) {
+      const h = state.hotels.find(x => x.id === hotelId);
+      if (!h) return;
+      if (!h.userScores) h.userScores = {};
+      h.userScores[critKey] = score;
+      h.isNew = false;
+      h.rating = calcUserAverageRating(h);
+      const crit = state.criteria.find(c => c.key === critKey);
+      if (crit) {
+        if (score >= 4) crit.learnedBoost = Math.min(2.0, Number((crit.learnedBoost + 0.08).toFixed(2)));
+        else if (score <= 2) crit.learnedBoost = Math.max(-1.5, Number((crit.learnedBoost - 0.05).toFixed(2)));
+      }
+      state.feedbackCount += 1;
+      state.needsResortHint = true; // Do NOT re-sort while user is clicking stars!
+      saveState();
+      render();
+    }
+
+    function applyStatusDecision(hotelId, targetStatus, rejectReason) {
+      const h = state.hotels.find(x => x.id === hotelId);
+      if (!h) return;
+      h.status = targetStatus;
+      h.isNew = false;
+      h.rejectReason = targetStatus === 'rejected' ? (rejectReason || '') : '';
+      h.rating = calcUserAverageRating(h);
+      retrainPreferencesFromHotel(h, targetStatus, rejectReason);
+      state.feedbackCount += 1;
+      state.needsResortHint = true;
+      saveState();
+      render();
+      showToast(`「${h.name}」を${STATUS_META[targetStatus].label}に更新し、6項目の傾向を学習しました`);
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function diffDays(dateA, dateB) {
+      const [y1, m1, d1] = dateA.split('-').map(Number);
+      const [y2, m2, d2] = dateB.split('-').map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    }
+
+    function isOffPeakDate(dateStr) {
+      if (PEAK_DATES.has(dateStr)) return false;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      if (day === 0 || day === 5 || day === 6) return false;
+      if (dateStr >= '2026-12-24' && dateStr <= '2027-01-04') return false;
+      if (dateStr >= '2027-03-20') return false;
+      return true;
+    }
+
+    function getHighlightType(hotel) {
+      if (hotel.highlightType) return hotel.highlightType;
+      const tags = hotel.tags || [];
+      for (const k of ['welcome_baby', 'pool_spa', 'private_bath', 'kids_facility', 'cospa', 'activity', 'near_tokyo', 'buffet', 'quiet_relax']) {
+        if (tags.includes(k)) return k;
+      }
+      return 'onsen';
+    }
+
+    function renderHighlightVisual(hotel) {
+      const type = getHighlightType(hotel);
+      const title = hotel.highlightTitle || (hotel.summary ? hotel.summary.split('。')[0] : '子連れにうれしい設備が充実');
+
+      const themes = {
+        pool_spa: {
+          bg: 'from-sky-50 to-cyan-50 border-sky-200/80',
+          badge: 'bg-sky-600 text-white',
+          label: 'プール・水遊び',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#E0F2FE"/><path d="M6 34c4-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 16 0v10H6V34z" fill="#38BDF8"/><path d="M6 39c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 8 2.5 16 0v5H6v-5z" fill="#0284C7"/><circle cx="22" cy="20" r="8" fill="#FB7185"/><circle cx="22" cy="20" r="3.5" fill="#E0F2FE"/><circle cx="48" cy="14" r="5" fill="#FBBF24"/></svg>`
+        },
+        welcome_baby: {
+          bg: 'from-amber-50 to-orange-50 border-amber-200/80',
+          badge: 'bg-amber-600 text-white',
+          label: '赤ちゃん安心',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#FEF3C7"/><rect x="12" y="22" width="40" height="16" rx="4" fill="#F59E0B"/><rect x="16" y="16" width="14" height="8" rx="3" fill="#FDE68A"/><rect x="34" y="16" width="14" height="8" rx="3" fill="#FDE68A"/><path d="M32 8c-2-2.5-6-1.5-6 1.5 0 2.8 6 6.5 6 6.5s6-3.7 6-6.5c0-3-4-4-6-1.5z" fill="#EF4444"/></svg>`
+        },
+        private_bath: {
+          bg: 'from-emerald-50 to-teal-50 border-emerald-200/80',
+          badge: 'bg-teal-600 text-white',
+          label: '貸切・温泉',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#CCFBF1"/><rect x="10" y="26" width="44" height="14" rx="5" fill="#B45309"/><ellipse cx="32" cy="26" rx="20" ry="4" fill="#38BDF8"/><path d="M22 18c-2-3 2-6 0-9M32 17c-2-3 2-6 0-9M42 18c-2-3 2-6 0-9" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round"/></svg>`
+        },
+        kids_facility: {
+          bg: 'from-violet-50 to-fuchsia-50 border-violet-200/80',
+          badge: 'bg-violet-600 text-white',
+          label: 'キッズ天国',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#EDE9FE"/><rect x="12" y="24" width="14" height="14" rx="2" fill="#8B5CF6"/><rect x="28" y="18" width="14" height="20" rx="2" fill="#EC4899"/><polygon points="35,9 26,18 44,18" fill="#F59E0B"/><circle cx="50" cy="32" r="6" fill="#10B981"/></svg>`
+        },
+        cospa: {
+          bg: 'from-lime-50 to-emerald-50 border-lime-200/80',
+          badge: 'bg-emerald-600 text-white',
+          label: 'お得・高コスパ',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#DCFCE7"/><circle cx="32" cy="24" r="14" fill="#22C55E"/><path d="M26 20l6 7 6-7M26 26h12M26 30h12M32 26v8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="12" r="4" fill="#FACC15"/></svg>`
+        },
+        activity: {
+          bg: 'from-indigo-50 to-sky-50 border-indigo-200/80',
+          badge: 'bg-indigo-600 text-white',
+          label: '体験充実',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#E0E7FF"/><polygon points="22,38 32,12 42,38" fill="#4F46E5"/><polygon points="10,38 18,20 26,38" fill="#818CF8"/><circle cx="48" cy="15" r="5" fill="#FBBF24"/></svg>`
+        },
+        quiet_relax: {
+          bg: 'from-slate-50 to-blue-50 border-slate-200/80',
+          badge: 'bg-slate-700 text-white',
+          label: '絶景・癒し',
+          svg: `<svg viewBox="0 0 64 48" class="w-14 h-11 shrink-0" fill="none"><rect width="64" height="48" rx="10" fill="#DBEAFE"/><circle cx="46" cy="16" r="6" fill="#F59E0B"/><path d="M6 34l16-14 14 12 10-8 12 10v8H6v-8z" fill="#3B82F6"/></svg>`
+        }
+      };
+
+      const th = themes[type] || themes.private_bath;
+      return `
+        <div class="rounded-xl border bg-gradient-to-r ${th.bg} p-2 flex items-center gap-2.5">
+          ${th.svg}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${th.badge}">一番の強み</span>
+              <span class="text-[10px] font-bold text-slate-600">${th.label}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2">${escapeHtml(title)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummaryStrip() {
+      const counts = {
+        reserved: state.hotels.filter(h => h.status === 'reserved').length,
+        planned: state.hotels.filter(h => h.status === 'planned').length,
+        candidate: state.hotels.filter(h => h.status === 'candidate').length,
+        rejected: state.hotels.filter(h => h.status === 'rejected').length
+      };
+      const items = [
+        { key: 'reserved', label: '予約済', count: counts.reserved, cls: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+        { key: 'planned', label: '予約予定', count: counts.planned, cls: 'bg-sky-50 border-sky-200 text-sky-800' },
+        { key: 'candidate', label: '候補', count: counts.candidate, cls: 'bg-amber-50 border-amber-200 text-amber-800' },
+        { key: 'rejected', label: '不採用', count: counts.rejected, cls: 'bg-rose-50 border-rose-200 text-rose-700' }
+      ];
+      document.getElementById('summary-strip').innerHTML = items.map(it => `
+        <button type="button" data-jump-filter="${it.key}" class="rounded-xl border px-2 py-2 text-center transition hover:opacity-90 ${it.cls}">
+          <div class="text-[11px] font-medium">${it.label}</div>
+          <div class="text-lg font-bold leading-tight">${it.count}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderDiscover() {
+      syncDiscoverOrder(false);
+      const container = document.getElementById('view-discover');
+      const maxW = Math.max(...state.criteria.map(getEffectiveWeight), 3);
+
+      const criteriaSummaryBars = state.criteria.map(c => {
+        const eff = getEffectiveWeight(c);
+        const pct = Math.min(100, Math.round((eff / (maxW + 0.5)) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-medium text-slate-700 truncate pr-1">${escapeHtml(c.label)}</span>
+              <span class="text-teal-700 font-semibold shrink-0">重要度${c.importance}${c.learnedBoost !== 0 ? ` (${c.learnedBoost > 0 ? '+' : ''}${c.learnedBoost.toFixed(1)})` : ''}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-teal-500 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const criteriaEditorHtml = state.showCriteriaEditor ? `
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="text-[11px] text-slate-500">採点項目名と基本重要度（1〜5）を編集すると、下の宿のマッチ度に即反映されます。</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${state.criteria.map((c, idx) => `
+              <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl p-2 border border-slate-200/70">
+                <span class="text-[11px] font-bold text-slate-400 w-4">${idx + 1}.</span>
+                <input type="text" data-crit-label="${c.key}" value="${escapeHtml(c.label)}" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-medium" />
+                <select data-crit-imp="${c.key}" class="px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-teal-700">
+                  ${[1,2,3,4,5].map(n => `<option value="${n}" ${Number(c.importance) === n ? 'selected' : ''}>重${n}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const orderIndex = new Map(state.discoverOrder.map((id, idx) => [id, idx]));
+      const pool = state.hotels
+        .filter(h => {
+          if (state.discoverFilter === 'unreviewed') return h.status === 'unreviewed';
+          if (state.discoverFilter === 'candidate') return h.status === 'candidate';
+          return h.status === 'unreviewed' || h.status === 'candidate';
+        })
+        .map(h => ({ ...h, matchScore: calcMatchScore(h) }))
+        .sort((a, b) => (orderIndex.get(a.id) ?? 999) - (orderIndex.get(b.id) ?? 999));
+
+      const cardsHtml = pool.length ? pool.map(h => {
+        const st = STATUS_META[h.status];
+        const isOpen = Boolean(state.expandedIds[h.id]);
+        const userAvg = calcUserAverageRating(h);
+        const facts = h.criteriaFacts || {};
+
+        const tripKeyStrip = `
+          <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 space-y-0.5 text-[11px] border border-slate-200/60">
+            <div class="flex items-start gap-1.5">
+              <span class="font-bold text-slate-700 shrink-0">料金:</span>
+              <span class="text-slate-700">${h.priceEstimate ? escapeHtml(h.priceEstimate) : '<span class="text-slate-400">未取得（検索/公式で確認）</span>'}</span>
+            </div>
+            <div class="flex items-start gap-1.5">
+              <span class="font-bold text-slate-700 shrink-0">狙い日:</span>
+              <span class="text-teal-800 font-medium">${h.recommendedDates ? escapeHtml(h.recommendedDates) : ''}</span>
+            </div>
+            <div class="flex items-start gap-1.5">
+              <span class="font-bold text-slate-700 shrink-0">移動:</span>
+              <span class="text-slate-700 font-medium">${h.accessRoute ? escapeHtml(h.accessRoute) : ''}</span>
+            </div>
+          </div>
+        `;
+
+        const sixSummaryHtml = `
+          <div class="grid grid-cols-2 gap-1">
+            ${state.criteria.map(c => {
+              const userVal = (h.userScores && h.userScores[c.key]) ? h.userScores[c.key] : 0;
+              const fact = facts[c.key] || '';
+              return `
+                <div class="rounded-lg border border-slate-200/80 bg-white px-2 py-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-bold text-slate-700 truncate">${escapeHtml(c.label)}</span>
+                    <span class="text-[10px] font-bold shrink-0 ${userVal ? 'text-amber-600' : 'text-slate-300'}">${userVal ? '★' + userVal : '—'}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 truncate">${fact ? escapeHtml(fact) : '&nbsp;'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const expandedHtml = isOpen ? `
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(h.summary)}</p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1">
+                ${(h.tags || []).map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px]">#${escapeHtml(TAG_LABELS[t] || t)}</span>`).join('')}
+              </div>
+              ${h.url ? `<div class="flex items-center gap-1.5 shrink-0"><button type="button" data-copy-url="${escapeHtml(h.url)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 text-xs font-semibold"><i data-lucide="copy" class="w-3 h-3"></i><span>URLコピー</span></button><a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 text-xs font-semibold"><span>公式</span><i data-lucide="external-link" class="w-3 h-3"></i></a></div>` : ''}
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">6項目別の採点（順番は固定のまま学習します）</span>
+                ${userAvg ? `<span class="text-[11px] font-bold text-amber-600">あなたの平均 ★${userAvg}</span>` : '<span class="text-[11px] text-slate-400">未採点</span>'}
+              </div>
+              <div class="space-y-1.5">
+                ${state.criteria.map(c => {
+                  const cur = (h.userScores && h.userScores[c.key]) ? h.userScores[c.key] : 0;
+                  return `
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs text-slate-700 truncate">${escapeHtml(c.label)}</span>
+                      <div class="flex items-center gap-0.5 shrink-0">
+                        ${[1,2,3,4,5].map(n => `
+                          <button type="button" data-rate-crit="${h.id}" data-crit-key="${c.key}" data-rate-val="${n}" class="p-0.5 rounded transition ${cur >= n ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}" aria-label="${c.label} ${n}点">
+                            <i data-lucide="star" class="w-4 h-4 ${cur >= n ? 'fill-amber-400' : ''}"></i>
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" data-action-reject="${h.id}" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+                <span>不採用</span>
+              </button>
+              <button type="button" data-action-accept="${h.id}" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                <span>${h.status === 'candidate' ? '予約予定へ' : '候補へ採用'}</span>
+              </button>
+            </div>
+          </div>
+        ` : '';
+
+        const newBorderCls = h.isNew ? 'border-l-4 border-l-indigo-500 border-indigo-200 bg-indigo-50/20' : 'border-slate-200';
+        const gSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(h.name + ' 公式 宿泊料金')}`;
+        return `
+          <article class="bg-white rounded-2xl border ${newBorderCls} p-3 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-toggle-card="${h.id}" class="flex-1 min-w-0 text-left space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1">
+                  ${h.isNew ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">NEW</span>' : ''}
+                  ${h.isAiGenerated ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-700">AI提案</span>' : ''}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700">一致 ${h.matchScore}%</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${st.bg} ${st.text}">${st.label}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(h.area)}</span>
+                  ${userAvg ? `<span class="text-[11px] font-semibold text-amber-600">★${userAvg}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(h.name)}</h3>
+              </button>
+              <div class="flex items-center gap-1 shrink-0 mt-0.5">
+                ${h.url ? `<a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-100 active:bg-slate-200 text-slate-700 text-[11px] font-semibold transition"><span>公式</span><i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                <a href="${gSearchUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-100 active:bg-slate-200 text-slate-600 text-[11px] font-semibold transition" title="最新料金をGoogle検索で確認"><span>検索</span><i data-lucide="search" class="w-3 h-3"></i></a>
+                <button type="button" data-toggle-card="${h.id}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition" aria-label="詳細を開閉">
+                  <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            ${renderHighlightVisual(h)}
+            ${tripKeyStrip}
+            ${sixSummaryHtml}
+            ${expandedHtml}
+          </article>
+        `;
+      }).join('') : `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-700">表示対象の宿がすべて評価済みです</p>
+          <p class="text-xs text-slate-500">「Gemini用プロンプト」から家族構成・6項目傾向付きで新しいお得宿を探せます。</p>
+        </div>
+      `;
+
+      const aiErrorBanner = state.lastAiError ? `
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-800 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">AI提案エラーの詳細</span>
+            <button id="btn-dismiss-ai-error" type="button" class="text-rose-600 hover:underline font-semibold">閉じる</button>
+          </div>
+          <div class="font-mono text-[11px] break-all bg-white/70 rounded-lg p-2 border border-rose-200/70">${escapeHtml(state.lastAiError)}</div>
+          <div class="text-[11px] text-rose-700">※APIキーの前後の空白・有効期限、またはプレビュー環境から外部通信が制限されていないか（GitHub Pages上では通常動作します）をご確認ください。</div>
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        ${aiErrorBanner}
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">採点基準（6項目）＆好み分析</h2>
+              <p class="text-[11px] text-slate-500">設定した重要度＋実採点で分析（学習: ${state.feedbackCount}回）</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-toggle-criteria" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>${state.showCriteriaEditor ? '閉じる' : '基準編集'}</span>
+              </button>
+              <button id="btn-ai-suggest" type="button" ${state.isAiLoading ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition">
+                <i data-lucide="${state.isAiLoading ? 'loader-2' : 'wand-sparkles'}" class="w-3.5 h-3.5 ${state.isAiLoading ? 'animate-spin' : ''}"></i>
+                <span>${state.isAiLoading ? 'AI提案中...' : 'AIで新候補(3件)'}</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2">${criteriaSummaryBars}</div>
+          ${criteriaEditorHtml}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-slate-200/70 p-1 text-xs font-semibold">
+            <button type="button" data-disc-filter="all" class="px-2.5 py-1.5 rounded-lg transition ${state.discoverFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">未評価＋候補</button>
+            <button type="button" data-disc-filter="unreviewed" class="px-2.5 py-1.5 rounded-lg transition ${state.discoverFilter === 'unreviewed' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">未評価のみ</button>
+            <button type="button" data-disc-filter="candidate" class="px-2.5 py-1.5 rounded-lg transition ${state.discoverFilter === 'candidate' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">候補のみ</button>
+          </div>
+          <button id="btn-resort-discover" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${state.needsResortHint ? 'bg-teal-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+            <span>${state.needsResortHint ? '一致度順に更新' : '並び替え'}</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">${cardsHtml}</div>
+      `;
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('view-calendar');
+      const activeBookings = state.hotels
+        .filter(h => (h.status === 'reserved' || h.status === 'planned') && h.checkIn)
+        .sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+
+      const dayMap = {};
+      activeBookings.forEach(h => {
+        const nights = Math.max(1, Number(h.nights) || 1);
+        for (let i = 0; i < nights; i++) {
+          const dStr = addDays(h.checkIn, i);
+          if (!dayMap[dStr]) dayMap[dStr] = [];
+          dayMap[dStr].push(h);
+        }
+      });
+
+      const targetGapDays = (Number(state.familyProfile.intervalWeeks) || 3) * 7;
+      let intervalHtml = '';
+      if (activeBookings.length === 0) {
+        intervalHtml = `<p class="text-xs text-slate-500">「予約済」または「予約予定」に宿泊日を設定すると、ここにスケジュールと旅行間隔（目標: ${targetGapDays}日以上）が表示されます。</p>`;
+      } else {
+        intervalHtml = activeBookings.map((h, idx) => {
+          const st = STATUS_META[h.status];
+          let gapBadge = '';
+          if (idx > 0) {
+            const prevEnd = addDays(activeBookings[idx - 1].checkIn, Math.max(1, Number(activeBookings[idx - 1].nights) || 1));
+            const gap = diffDays(prevEnd, h.checkIn);
+            const gapText = gap >= 0 ? `前回から ${gap}日空き` : `日程重複注意`;
+            const gapCls = gap >= targetGapDays ? 'bg-emerald-50 text-emerald-700' : gap >= 10 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
+            gapBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${gapCls}">${gapText}</span>`;
+          }
+          return `
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${st.bg} ${st.text}">${st.label}</span>
+                  <span class="text-xs font-bold text-slate-800">${escapeHtml(h.checkIn)} (${h.nights || 1}泊)</span>
+                  ${gapBadge}
+                </div>
+                <div class="text-xs text-slate-600 truncate mt-0.5">${escapeHtml(h.name)}</div>
+              </div>
+              <button type="button" data-edit-hotel="${h.id}" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">編集</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const monthMeta = MONTHS.find(m => m.key === state.calendarMonth) || MONTHS[0];
+      const firstDay = new Date(Date.UTC(monthMeta.year, monthMeta.month - 1, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(monthMeta.year, monthMeta.month, 0)).getUTCDate();
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(`<div class="h-14 rounded-xl bg-slate-50/50"></div>`);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${monthMeta.key}-${String(d).padStart(2, '0')}`;
+        const bookings = dayMap[dStr] || [];
+        const offPeak = isOffPeakDate(dStr);
+        const peak = PEAK_DATES.has(dStr);
+        const isSel = state.selectedDate === dStr;
+
+        const hasReserved = bookings.some(b => b.status === 'reserved');
+        const hasPlanned = bookings.some(b => b.status === 'planned');
+
+        let cellBg = 'bg-white border-slate-200';
+        if (hasReserved) cellBg = 'bg-emerald-50 border-emerald-400';
+        else if (hasPlanned) cellBg = 'bg-sky-50 border-sky-400';
+        else if (offPeak) cellBg = 'bg-teal-50/40 border-teal-200/70';
+
+        const ring = isSel ? 'ring-2 ring-teal-600' : '';
+        const dot = hasReserved
+          ? '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>'
+          : hasPlanned
+            ? '<span class="w-2 h-2 rounded-full bg-sky-500"></span>'
+            : offPeak
+              ? '<span class="text-[9px] font-semibold text-teal-700">お得</span>'
+              : peak
+                ? '<span class="text-[9px] font-medium text-rose-500">高値</span>'
+                : '';
+
+        cells.push(`
+          <button type="button" data-cal-date="${dStr}" class="h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition ${cellBg} ${ring}">
+            <span class="text-xs font-semibold ${peak ? 'text-rose-600' : 'text-slate-800'}">${d}</span>
+            <div class="flex items-center justify-center h-4">${dot}</div>
+          </button>
+        `);
+      }
+
+      const selectedBookings = dayMap[state.selectedDate] || [];
+      const selectedOffPeak = isOffPeakDate(state.selectedDate);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <h2 class="text-sm font-bold text-slate-900">予約・予定タイムラインと間隔</h2>
+          <div>${intervalHtml}</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="grid grid-cols-4 gap-1.5">
+            ${MONTHS.map(m => `
+              <button type="button" data-cal-month="${m.key}" class="py-2 rounded-xl text-xs font-bold transition ${state.calendarMonth === m.key ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${m.month}月</button>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-xl px-3 py-2 text-slate-600">
+            <span>${escapeHtml(monthMeta.note)}</span>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>予約済</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>予定</span>
+              <span class="text-teal-700 font-semibold">お得＝平日狙い目</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500">
+            <div class="text-rose-500">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-sky-600">土</div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${escapeHtml(state.selectedDate)} の予定</div>
+              <div class="text-[11px] text-slate-500">
+                ${selectedBookings.length
+                  ? selectedBookings.map(b => `${STATUS_META[b.status].label}: ${escapeHtml(b.name)}`).join(' / ')
+                  : selectedOffPeak ? 'オフピークの狙い目平日です' : '予定はありません'}
+              </div>
+            </div>
+            <button type="button" data-assign-date="${state.selectedDate}" class="shrink-0 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+              この日に宿を割り当て
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderList() {
+      const container = document.getElementById('view-list');
+      const filters = [
+        { key: 'all', label: 'すべて' },
+        { key: 'reserved', label: '予約済' },
+        { key: 'planned', label: '予約予定' },
+        { key: 'candidate', label: '候補' },
+        { key: 'rejected', label: '不採用' }
+      ];
+
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const filtered = state.hotels
+        .filter(h => state.listFilter === 'all' ? true : h.status === state.listFilter)
+        .filter(h => !q || h.name.toLowerCase().includes(q) || h.area.toLowerCase().includes(q) || (h.note || '').toLowerCase().includes(q))
+        .sort((a, b) => {
+          const order = { reserved: 0, planned: 1, candidate: 2, unreviewed: 3, rejected: 4 };
+          return (order[a.status] - order[b.status]) || calcMatchScore(b) - calcMatchScore(a);
+        });
+
+      const listHtml = filtered.length ? filtered.map(h => {
+        const st = STATUS_META[h.status];
+        const score = calcMatchScore(h);
+        const userAvg = calcUserAverageRating(h);
+        const isOpen = Boolean(state.expandedIds['list_' + h.id]);
+        const facts = h.criteriaFacts || {};
+
+        const sixSummary = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1">
+            ${state.criteria.map(c => {
+              const userVal = (h.userScores && h.userScores[c.key]) ? h.userScores[c.key] : 0;
+              return `
+                <div class="rounded-md bg-slate-50 border border-slate-200/70 px-2 py-1 space-y-0.5">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-semibold text-slate-700 truncate">${escapeHtml(c.label)}</span>
+                    <span class="font-bold ml-1 ${userVal ? 'text-amber-600' : 'text-slate-300'}">${userVal ? '★' + userVal : '—'}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 truncate">${facts[c.key] ? escapeHtml(facts[c.key]) : '&nbsp;'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-toggle-list-card="${h.id}" class="text-left min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.bg} ${st.text}">${st.label}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(h.area)}</span>
+                  <span class="text-[11px] text-teal-700 font-semibold">一致 ${score}%</span>
+                  ${userAvg ? `<span class="text-[11px] text-amber-600 font-semibold">★${userAvg}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(h.name)}</h3>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${h.url ? `<a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><span>公式</span><i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                <button type="button" data-edit-hotel="${h.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">編集</button>
+              </div>
+            </div>
+
+            ${sixSummary}
+
+            ${isOpen ? `
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                ${h.priceEstimate ? `<div class="text-[11px] text-slate-700"><span class="font-semibold">目安料金:</span> ${escapeHtml(h.priceEstimate)}</div>` : ''}
+                ${h.recommendedDates ? `<div class="text-[11px] text-teal-800"><span class="font-semibold">おすすめ日:</span> ${escapeHtml(h.recommendedDates)}</div>` : ''}
+                ${h.accessRoute ? `<div class="text-[11px] text-slate-600"><span class="font-semibold">移動経路:</span> ${escapeHtml(h.accessRoute)}</div>` : ''}
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(h.summary)}</p>
+                ${(h.checkIn || h.priceMemo || h.rejectReason || h.note) ? `
+                  <div class="bg-slate-50 rounded-xl px-3 py-2 text-xs text-slate-600 space-y-1">
+                    ${h.checkIn ? `<div><span class="font-semibold text-slate-700">日程:</span> ${escapeHtml(h.checkIn)}（${h.nights || 1}泊）</div>` : ''}
+                    ${h.priceMemo ? `<div><span class="font-semibold text-slate-700">料金メモ:</span> ${escapeHtml(h.priceMemo)}</div>` : ''}
+                    ${h.rejectReason ? `<div><span class="font-semibold text-rose-600">不採用理由:</span> ${escapeHtml(REJECT_REASONS[h.rejectReason] || h.rejectReason)}</div>` : ''}
+                    ${h.note ? `<div><span class="font-semibold text-slate-700">メモ:</span> ${escapeHtml(h.note)}</div>` : ''}
+                  </div>
+                ` : ''}
+                <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap gap-1">
+                    ${(h.tags || []).map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">#${escapeHtml(TAG_LABELS[t] || t)}</span>`).join('')}
+                  </div>
+                  ${h.url ? `<a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">公式<i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('') : `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
+          該当する宿はありません。
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => `
+              <button type="button" data-list-filter="${f.key}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.listFilter === f.key ? 'bg-teal-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600'}">${f.label}</button>
+            `).join('')}
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="list-search-input" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="宿名・エリア・メモで検索..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="space-y-2.5">${listHtml}</div>
+      `;
+    }
+
+    function renderProfile() {
+      const container = document.getElementById('view-profile');
+      const fp = state.familyProfile;
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">家族構成・旅行条件の設定</h2>
+              <p class="text-[11px] text-slate-500">初期値は動作確認用の架空データです。入力内容は端末内に保存され、Gemini用プロンプトにも反映されます。</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">端末保存</span>
+          </div>
+
+          <form id="form-family-profile" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">大人の人数</label>
+                <input name="adults" type="number" min="1" max="10" value="${Number(fp.adults) || 2}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">1泊あたりの予算上限（円）</label>
+                <input name="budgetPerNight" type="number" step="1000" min="5000" value="${Number(fp.budgetPerNight) || 45000}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">お子さまの人数・年齢</label>
+              <input name="childrenAges" type="text" value="${escapeHtml(fp.childrenAges)}" placeholder="例: 4歳、1歳" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">出発エリア</label>
+                <input name="departureArea" type="text" value="${escapeHtml(fp.departureArea)}" placeholder="例: 東京都内" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">主な移動手段</label>
+                <input name="transport" type="text" value="${escapeHtml(fp.transport)}" placeholder="例: 電車、車" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">旅行の間隔目安（週間）</label>
+              <input name="intervalWeeks" type="number" min="1" max="12" value="${Number(fp.intervalWeeks) || 3}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              <p class="text-[10px] text-slate-400 mt-1">カレンダーの旅行間隔チェック（緑色判定）の基準になります。</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">食事・アレルギー等の配慮</label>
+              <textarea name="mealPreference" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${escapeHtml(fp.mealPreference)}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">客室・お風呂の希望</label>
+              <textarea name="roomBathPreference" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${escapeHtml(fp.roomBathPreference)}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">その他メモ</label>
+              <textarea name="memo" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${escapeHtml(fp.memo)}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">家族設定を保存する</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-root').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    function openRejectModal(hotelId) {
+      const h = state.hotels.find(x => x.id === hotelId);
+      if (!h) return;
+      const body = `
+        <p class="text-xs text-slate-600">「<strong>${escapeHtml(h.name)}</strong>」を不採用にする理由を選ぶと、6項目の重視度が自動調整されます。</p>
+        <div class="grid grid-cols-1 gap-2">
+          ${Object.entries(REJECT_REASONS).map(([k, label]) => `
+            <button type="button" data-confirm-reject="${h.id}" data-reason="${k}" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-300 text-xs font-semibold text-slate-800 transition">${escapeHtml(label)}</button>
+          `).join('')}
+        </div>
+      `;
+      openModal('不採用の理由を選択', body);
+    }
+
+    function openEditModal(hotelId, presetDate = '') {
+      const h = state.hotels.find(x => x.id === hotelId);
+      if (!h) return;
+      const body = `
+        <form id="form-edit-hotel" data-hotel-id="${h.id}" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">宿名</label>
+            <input name="name" type="text" required value="${escapeHtml(h.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ステータス</label>
+              <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${h.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">チェックイン日</label>
+              <input name="checkIn" type="date" min="2026-12-01" max="2027-03-31" value="${escapeHtml(presetDate || h.checkIn)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">泊数</label>
+              <input name="nights" type="number" min="1" max="7" value="${h.nights || 1}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">確定/確認料金メモ</label>
+              <input name="priceMemo" type="text" placeholder="例: 平日3.8万円" value="${escapeHtml(h.priceMemo)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">目安料金（〇〜〇円）</label>
+            <input name="priceEstimate" type="text" value="${escapeHtml(h.priceEstimate)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">おすすめ宿泊日</label>
+            <input name="recommendedDates" type="text" value="${escapeHtml(h.recommendedDates)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">移動経路概要（合計時間・電車・徒歩）</label>
+            <input name="accessRoute" type="text" value="${escapeHtml(h.accessRoute)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">メモ</label>
+            <textarea name="note" rows="2" placeholder="部屋タイプや気になる点など" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${escapeHtml(h.note)}</textarea>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" data-delete-hotel="${h.id}" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">削除</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">保存する</button>
+          </div>
+        </form>
+      `;
+      openModal('宿の編集', body);
+    }
+
+    function openAssignDateModal(dateStr) {
+      const candidates = state.hotels.filter(h => h.status !== 'rejected');
+      const body = `
+        <p class="text-xs text-slate-600"><strong>${escapeHtml(dateStr)}</strong> に割り当てる宿を選んでください。</p>
+        <div class="space-y-2 max-h-72 overflow-y-auto">
+          ${candidates.map(h => `
+            <button type="button" data-pick-for-date="${h.id}" data-date="${escapeHtml(dateStr)}" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(h.name)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(h.area)} / ${STATUS_META[h.status].label}</div>
+              </div>
+              <span class="shrink-0 text-xs font-semibold text-teal-700">選択</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      openModal(`${dateStr} に宿を割り当て`, body);
+    }
+
+    function openAddHotelModal() {
+      const body = `
+        <form id="form-add-hotel" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">宿名 *</label>
+            <input name="name" type="text" required placeholder="例: ○○温泉ホテル" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">エリア</label>
+              <input name="area" type="text" placeholder="例: 静岡県伊豆市" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ステータス</label>
+              <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                <option value="candidate">候補</option>
+                <option value="planned">予約予定</option>
+                <option value="reserved">予約済</option>
+                <option value="unreviewed">未評価</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">目安料金（〇〜〇円）</label>
+            <input name="priceEstimate" type="text" placeholder="例: 大人2名 30,000〜45,000円" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">おすすめ宿泊日</label>
+            <input name="recommendedDates" type="text" placeholder="例: 1月〜2月の火〜木" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">移動経路概要（合計時間・電車・徒歩）</label>
+            <input name="accessRoute" type="text" placeholder="例: 合計約60分｜品川→熱海（電車50分）→徒歩10分" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">公式URL（任意）</label>
+            <input name="url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">特徴メモ</label>
+            <textarea name="summary" rows="2" placeholder="子連れ向けポイントなど" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">追加する</button>
+          </div>
+        </form>
+      `;
+      openModal('新しい宿を追加', body);
+    }
+
+    function openAiSettingsModal(autoRunAfterSave = false) {
+      const hasKey = Boolean(getGeminiApiKey());
+      const body = `
+        <form id="form-ai-settings" data-auto-run="${autoRunAfterSave ? '1' : '0'}" class="space-y-3">
+          <div class="bg-indigo-50 rounded-xl p-3 text-xs text-indigo-900 space-y-1">
+            <div class="font-bold">Gemini API 直接連携</div>
+            <p>ご自身のGemini APIキーを登録すると、「AIで新候補(3件)」ボタン1つで家族設定と6項目の好み傾向を踏まえた新しい宿カードが直接追加されます。</p>
+            <p class="text-[11px] text-indigo-700">※キーはこの端末のブラウザ内のみに保存され、GitHubやJSONバックアップには含まれません。</p>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Gemini APIキー</label>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-600 hover:underline">Google AI Studioで取得 ↗</a>
+            </div>
+            <input name="apiKey" type="password" value="${escapeHtml(getGeminiApiKey())}" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            ${hasKey ? `<button id="btn-clear-api-key" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">キーを削除</button>` : '<span></span>'}
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-prompt" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">プロンプトコピー</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">${autoRunAfterSave ? '保存して提案を取得' : '保存する'}</button>
+            </div>
+          </div>
+        </form>
+      `;
+      openModal('AI自動提案の設定', body);
+    }
+
+    async function callGeminiOnce(apiKey, model, prompt, useJsonMime) {
+      const generationConfig = { temperature: 0.4 };
+      if (useJsonMime) generationConfig.responseMimeType = 'application/json';
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig
+          })
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+        const err = new Error(`[${model}] ${msg}`);
+        err.status = res.status;
+        throw err;
+      }
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText) throw new Error(`[${model}] 応答テキストが空でした`);
+      return rawText;
+    }
+
+    async function fetchAiHotelSuggestions() {
+      const apiKey = getGeminiApiKey().trim();
+      if (!apiKey) {
+        openAiSettingsModal(true);
+        return;
+      }
+      if (state.isAiLoading) return;
+      state.isAiLoading = true;
+      state.lastAiError = '';
+      render();
+
+      const fp = state.familyProfile;
+      const existingNames = state.hotels.map(h => h.name).join('、');
+      const critStr = state.criteria
+        .slice()
+        .sort((a, b) => getEffectiveWeight(b) - getEffectiveWeight(a))
+        .map(c => `${c.key}(${c.label}): 重要度${c.importance}, 学習補正${c.learnedBoost >= 0 ? '+' : ''}${c.learnedBoost.toFixed(1)}`)
+        .join(' / ');
+      const rejected = state.hotels
+        .filter(h => h.status === 'rejected')
+        .map(h => `${h.name}(理由:${REJECT_REASONS[h.rejectReason] || '見送り'})`)
+        .join('、') || 'なし';
+
+      const prompt = [
+        'あなたは日本の子連れ家族旅行の専門プランナーです。',
+        '2026年12月〜2027年3月末のオフピーク平日にお得に泊まりやすい、実在する日本の宿泊施設を3件提案してください。',
+        `【家族構成】大人${fp.adults}名、子ども: ${fp.childrenAges}、出発地: ${fp.departureArea}、移動: ${fp.transport}、1泊予算上限: ${fp.budgetPerNight}円`,
+        `【食事・客室希望】${fp.mealPreference} / ${fp.roomBathPreference}`,
+        `【6項目の重視傾向】${critStr}`,
+        `【不採用にした宿】${rejected}`,
+        `【除外する既出の宿（重複禁止）】${existingNames}`,
+        '【出力ルール】必ずJSON配列のみ（3要素）で返してください。各要素は以下のキーを持ち、不明な事実や料金が分からない項目は推測せず空文字 "" にしてください：',
+        '- name (string): 施設名',
+        '- area (string): 都道府県・エリア名',
+        '- url (string): 公式サイトURL（確実でない場合は空文字 ""）',
+        '- priceEstimate (string): 目安料金（例: "大人2名 30,000〜45,000円"、不明なら ""）',
+        '- recommendedDates (string): オフピークのおすすめ宿泊時期・曜日',
+        '- accessRoute (string): 出発地からの合計所要時間・電車時間・駅徒歩または送迎時間（例: "合計約90分｜品川→〇〇駅（電車75分）→徒歩10分"）',
+        '- highlightType (string): pool_spa, welcome_baby, private_bath, kids_facility, cospa, activity, quiet_relax のいずれか1つ',
+        '- highlightTitle (string): その宿の一番の強みを15〜24文字で一言表現',
+        '- summary (string): 施設の子連れ向け特徴（2文程度）',
+        '- criteriaFacts (object): cospa, kids, bath, meal, access, room の6キーに対する簡潔な事実メモ（不明なキーは ""）',
+        '- tags (array of strings): welcome_baby, kids_facility, private_bath, pool_spa, buffet, onsen, near_tokyo, cospa, activity, quiet_relax から該当するもの',
+        '- baseScores (object): cospa, kids, bath, meal, access, room の1.0〜5.0の数値評価'
+      ].join('\n');
+
+      try {
+        let rawText = '';
+        const attempts = [
+          ['gemini-3.5-flash-lite', true],
+          ['gemini-3.5-flash-lite', false],
+          ['gemini-3.8-flash', true]
+        ];
+        let lastErr = null;
+        for (const [model, useMime] of attempts) {
+          try {
+            rawText = await callGeminiOnce(apiKey, model, prompt, useMime);
+            lastErr = null;
+            break;
+          } catch (e) {
+            lastErr = e;
+            // If API key itself is invalid (401/403) or network failed, don't loop needlessly unless 404/400
+            if (e.status === 401 || e.status === 403) break;
+          }
+        }
+        if (lastErr) throw lastErr;
+
+        const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+        const jsonMatch = cleaned.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('JSON形式が見つかりませんでした');
+        const parsed = JSON.parse(jsonMatch[0]);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.hotels) ? parsed.hotels : []);
+        if (!list.length) throw new Error('提案リストが空でした');
+
+        const existingSet = new Set(state.hotels.map(h => h.name));
+        let added = 0;
+        list.forEach(item => {
+          if (item && item.name && !existingSet.has(item.name)) {
+            const newId = 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            state.hotels.unshift({
+              id: newId,
+              name: item.name,
+              area: item.area || '未設定',
+              isNew: true,
+              isAiGenerated: true,
+              highlightType: item.highlightType || '',
+              highlightTitle: item.highlightTitle || '',
+              url: item.url || '',
+              priceEstimate: item.priceEstimate || '',
+              recommendedDates: item.recommendedDates || '',
+              accessRoute: item.accessRoute || '',
+              summary: item.summary || '',
+              criteriaFacts: item.criteriaFacts || {},
+              tags: Array.isArray(item.tags) && item.tags.length ? item.tags : ['kids_facility'],
+              baseScores: item.baseScores || { cospa: 3.5, kids: 3.5, bath: 3.5, meal: 3.5, access: 3.5, room: 3.5 },
+              userScores: {},
+              status: 'unreviewed',
+              rating: 0,
+              rejectReason: '',
+              checkIn: '',
+              nights: 1,
+              priceMemo: '',
+              note: ''
+            });
+            state.discoverOrder.unshift(newId);
+            existingSet.add(item.name);
+            added++;
+          }
+        });
+
+        saveState();
+        showToast(added ? `AIが新しい宿候補を${added}件追加しました` : '新しい候補は見つかりませんでした');
+      } catch (err) {
+        state.lastAiError = err && err.message ? err.message : String(err);
+        showToast('AI提案でエラーが発生しました（画面上部に詳細を表示）');
+      } finally {
+        state.isAiLoading = false;
+        render();
+      }
+    }
+
+    function openDataModal() {
+      const jsonStr = JSON.stringify({
+        hotels: state.hotels,
+        criteria: state.criteria,
+        familyProfile: state.familyProfile,
+        feedbackCount: state.feedbackCount
+      }, null, 2);
+      const body = `
+        <div class="space-y-3">
+          <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+            <div class="font-bold text-slate-800">データ保存とPC・スマホ間同期</div>
+            <p>データはブラウザ内に自動保存されます。PCとスマホで引き継ぐ場合や、Geminiが出力した宿候補JSONを取り込む場合は以下をご利用ください。</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">JSONをコピー</button>
+            <button id="btn-reset-data" type="button" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">初期データに戻す</button>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-slate-700">JSONインポート（バックアップ復元 / 宿候補の追加）</label>
+            <textarea id="import-json-area" rows="5" placeholder='ここにJSONを貼り付け（宿配列またはバックアップJSON）' class="w-full px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-mono"></textarea>
+            <button id="btn-import-json" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">読み込む</button>
+          </div>
+          <details class="text-xs">
+            <summary class="cursor-pointer text-slate-500 font-medium">現在のJSONデータを確認</summary>
+            <pre class="mt-2 p-2 rounded-xl bg-slate-900 text-slate-100 text-[10px] overflow-x-auto max-h-40">${escapeHtml(jsonStr)}</pre>
+          </details>
+        </div>
+      `;
+      openModal('データ管理・外部連携', body);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      legacyCopy(text);
+      return Promise.resolve();
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildGeminiPrompt() {
+      const fp = state.familyProfile;
+      const critStr = state.criteria
+        .slice()
+        .sort((a, b) => getEffectiveWeight(b) - getEffectiveWeight(a))
+        .map(c => `${c.label}(重要度${c.importance}/学習補正${c.learnedBoost >= 0 ? '+' : ''}${c.learnedBoost.toFixed(1)})`)
+        .join('、');
+      const rejected = state.hotels.filter(h => h.status === 'rejected').map(h => `${h.name}(${REJECT_REASONS[h.rejectReason] || '見送り'})`).join('、') || 'なし';
+      const reserved = state.hotels.filter(h => h.status === 'reserved' || h.status === 'planned').map(h => `${h.name}(${h.checkIn || '日程未定'})`).join('、') || 'なし';
+      return [
+        '2026年12月〜2027年3月末のオフピーク平日で、以下の家族条件に合うお得な宿を3〜5件提案してください。',
+        `【家族構成】大人${fp.adults}名、子ども: ${fp.childrenAges}、出発: ${fp.departureArea}、移動: ${fp.transport}、1泊予算上限: ${fp.budgetPerNight}円`,
+        `【食事・客室希望】${fp.mealPreference} / ${fp.roomBathPreference}`,
+        `【6項目重視傾向】${critStr}`,
+        `【予約済・予定】${reserved}`,
+        `【不採用にした宿】${rejected}`,
+        '出力の最後に、アプリにそのまま読み込めるJSON配列（name, area, url, priceEstimate, recommendedDates, accessRoute[合計時間・電車時間・駅徒歩必須], summary, criteriaFacts, tags, baseScores）も付けてください。'
+      ].join('\n');
+    }
+
+    function renderNav() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-teal-700', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      ['discover', 'calendar', 'list', 'profile'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', state.activeTab !== t);
+      });
+    }
+
+    function render() {
+      renderSummaryStrip();
+      renderNav();
+      if (state.activeTab === 'discover') renderDiscover();
+      if (state.activeTab === 'calendar') renderCalendar();
+      if (state.activeTab === 'list') renderList();
+      if (state.activeTab === 'profile') renderProfile();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('.nav-btn');
+      if (navBtn) {
+        state.activeTab = navBtn.dataset.tab;
+        saveState();
+        render();
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-jump-filter]');
+      if (jumpBtn) {
+        state.activeTab = 'list';
+        state.listFilter = jumpBtn.dataset.jumpFilter;
+        saveState();
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-toggle-criteria')) {
+        state.showCriteriaEditor = !state.showCriteriaEditor;
+        saveState();
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-resort-discover')) {
+        syncDiscoverOrder(true);
+        saveState();
+        render();
+        showToast('現在の一致度順に並び替えました');
+        return;
+      }
+
+      const toggleCard = e.target.closest('[data-toggle-card]');
+      if (toggleCard) {
+        const id = toggleCard.dataset.toggleCard;
+        state.expandedIds[id] = !state.expandedIds[id];
+        const h = state.hotels.find(x => x.id === id);
+        if (h && h.isNew) {
+          h.isNew = false;
+          saveState();
+        }
+        render();
+        return;
+      }
+
+      const toggleListCard = e.target.closest('[data-toggle-list-card]');
+      if (toggleListCard) {
+        const key = 'list_' + toggleListCard.dataset.toggleListCard;
+        state.expandedIds[key] = !state.expandedIds[key];
+        render();
+        return;
+      }
+
+      const discFilterBtn = e.target.closest('[data-disc-filter]');
+      if (discFilterBtn) {
+        state.discoverFilter = discFilterBtn.dataset.discFilter;
+        syncDiscoverOrder(true);
+        saveState();
+        render();
+        return;
+      }
+
+      const rateCritBtn = e.target.closest('[data-rate-crit]');
+      if (rateCritBtn) {
+        setHotelCriterionScore(
+          rateCritBtn.dataset.rateCrit,
+          rateCritBtn.dataset.critKey,
+          Number(rateCritBtn.dataset.rateVal)
+        );
+        return;
+      }
+
+      const acceptBtn = e.target.closest('[data-action-accept]');
+      if (acceptBtn) {
+        const id = acceptBtn.dataset.actionAccept;
+        const h = state.hotels.find(x => x.id === id);
+        if (h) {
+          const nextStatus = h.status === 'candidate' ? 'planned' : 'candidate';
+          applyStatusDecision(id, nextStatus, '');
+          if (nextStatus === 'planned' && !h.checkIn) {
+            openEditModal(id, '2027-01-19');
+          }
+        }
+        return;
+      }
+
+      const rejectBtn = e.target.closest('[data-action-reject]');
+      if (rejectBtn) {
+        openRejectModal(rejectBtn.dataset.actionReject);
+        return;
+      }
+
+      const confirmReject = e.target.closest('[data-confirm-reject]');
+      if (confirmReject) {
+        closeModal();
+        applyStatusDecision(confirmReject.dataset.confirmReject, 'rejected', confirmReject.dataset.reason);
+        return;
+      }
+
+      const calMonthBtn = e.target.closest('[data-cal-month]');
+      if (calMonthBtn) {
+        state.calendarMonth = calMonthBtn.dataset.calMonth;
+        saveState();
+        render();
+        return;
+      }
+
+      const calDateBtn = e.target.closest('[data-cal-date]');
+      if (calDateBtn) {
+        state.selectedDate = calDateBtn.dataset.calDate;
+        saveState();
+        render();
+        return;
+      }
+
+      const assignDateBtn = e.target.closest('[data-assign-date]');
+      if (assignDateBtn) {
+        openAssignDateModal(assignDateBtn.dataset.assignDate);
+        return;
+      }
+
+      const pickForDateBtn = e.target.closest('[data-pick-for-date]');
+      if (pickForDateBtn) {
+        const id = pickForDateBtn.dataset.pickForDate;
+        const dateStr = pickForDateBtn.dataset.date;
+        const h = state.hotels.find(x => x.id === id);
+        if (h) {
+          h.checkIn = dateStr;
+          if (h.status === 'unreviewed' || h.status === 'candidate') h.status = 'planned';
+          saveState();
+          closeModal();
+          render();
+          openEditModal(id, dateStr);
+        }
+        return;
+      }
+
+      const listFilterBtn = e.target.closest('[data-list-filter]');
+      if (listFilterBtn) {
+        state.listFilter = listFilterBtn.dataset.listFilter;
+        saveState();
+        render();
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-hotel]');
+      if (editBtn) {
+        openEditModal(editBtn.dataset.editHotel);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-hotel]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteHotel;
+        state.hotels = state.hotels.filter(x => x.id !== id);
+        state.discoverOrder = state.discoverOrder.filter(x => x !== id);
+        saveState();
+        closeModal();
+        render();
+        showToast('宿を削除しました');
+        return;
+      }
+
+      const copyUrlBtn = e.target.closest('[data-copy-url]');
+      if (copyUrlBtn) {
+        copyTextFallback(copyUrlBtn.dataset.copyUrl).then(() => showToast('公式URLをコピーしました'));
+        return;
+      }
+
+      if (e.target.closest('#btn-copy-prompt')) {
+        copyTextFallback(buildGeminiPrompt()).then(() => showToast('家族設定・6項目傾向付きプロンプトをコピーしました'));
+        return;
+      }
+
+      if (e.target.closest('#btn-open-ai-settings')) {
+        openAiSettingsModal(false);
+        return;
+      }
+
+      if (e.target.closest('#btn-dismiss-ai-error')) {
+        state.lastAiError = '';
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-ai-suggest')) {
+        fetchAiHotelSuggestions();
+        return;
+      }
+
+      if (e.target.closest('#btn-clear-api-key')) {
+        setGeminiApiKey('');
+        closeModal();
+        showToast('APIキーを削除しました');
+        return;
+      }
+
+      if (e.target.closest('#btn-open-add')) {
+        openAddHotelModal();
+        return;
+      }
+
+      if (e.target.closest('#btn-open-data')) {
+        openDataModal();
+        return;
+      }
+
+      if (e.target.closest('#btn-export-json')) {
+        const jsonStr = JSON.stringify({
+          hotels: state.hotels,
+          criteria: state.criteria,
+          familyProfile: state.familyProfile,
+          feedbackCount: state.feedbackCount
+        }, null, 2);
+        copyTextFallback(jsonStr).then(() => showToast('JSONデータをコピーしました'));
+        return;
+      }
+
+      if (e.target.closest('#btn-reset-data')) {
+        state.hotels = JSON.parse(JSON.stringify(INITIAL_HOTELS));
+        state.criteria = JSON.parse(JSON.stringify(DEFAULT_CRITERIA));
+        state.familyProfile = { ...DEFAULT_FAMILY_PROFILE };
+        state.feedbackCount = 0;
+        state.discoverOrder = [];
+        state.needsResortHint = false;
+        state.expandedIds = {};
+        syncDiscoverOrder(true);
+        saveState();
+        closeModal();
+        render();
+        showToast('初期データに戻しました');
+        return;
+      }
+
+      if (e.target.closest('#btn-import-json')) {
+        const raw = document.getElementById('import-json-area').value.trim();
+        if (!raw) return showToast('JSONを入力してください');
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            let added = 0;
+            parsed.forEach(item => {
+              if (item && item.name) {
+                const newId = item.id || ('custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+                state.hotels.push({
+                  id: newId,
+                  name: item.name,
+                  area: item.area || '未設定',
+                  isNew: true,
+                  highlightType: item.highlightType || '',
+                  highlightTitle: item.highlightTitle || '',
+                  url: item.url || '',
+                  priceEstimate: item.priceEstimate || '',
+                  recommendedDates: item.recommendedDates || '',
+                  accessRoute: item.accessRoute || '',
+                  summary: item.summary || '',
+                  criteriaFacts: item.criteriaFacts || {},
+                  tags: Array.isArray(item.tags) && item.tags.length ? item.tags : ['kids_facility'],
+                  baseScores: item.baseScores || { cospa: 3.5, kids: 3.5, bath: 3.5, meal: 3.5, access: 3.5, room: 3.5 },
+                  userScores: item.userScores || {},
+                  status: item.status || 'unreviewed',
+                  rating: Number(item.rating) || 0,
+                  rejectReason: item.rejectReason || '',
+                  checkIn: item.checkIn || '',
+                  nights: Number(item.nights) || 1,
+                  priceMemo: item.priceMemo || '',
+                  note: item.note || ''
+                });
+                state.discoverOrder.unshift(newId);
+                added++;
+              }
+            });
+            saveState();
+            closeModal();
+            render();
+            showToast(`${added}件の宿候補を追加しました`);
+          } else if (parsed && Array.isArray(parsed.hotels)) {
+            state.hotels = parsed.hotels;
+            if (Array.isArray(parsed.criteria)) state.criteria = parsed.criteria;
+            if (parsed.familyProfile) state.familyProfile = { ...DEFAULT_FAMILY_PROFILE, ...parsed.familyProfile };
+            if (typeof parsed.feedbackCount === 'number') state.feedbackCount = parsed.feedbackCount;
+            syncDiscoverOrder(true);
+            saveState();
+            closeModal();
+            render();
+            showToast('バックアップデータを復元しました');
+          } else {
+            showToast('JSONの形式を確認してください');
+          }
+        } catch (err) {
+          showToast('JSONの解析に失敗しました');
+        }
+        return;
+      }
+
+      if (e.target.closest('#modal-close') || e.target.id === 'modal-root') {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset && e.target.dataset.critImp) {
+        const c = state.criteria.find(x => x.key === e.target.dataset.critImp);
+        if (c) {
+          c.importance = Number(e.target.value) || 3;
+          state.needsResortHint = true;
+          saveState();
+          render();
+          showToast(`「${c.label}」の重要度を更新しました`);
+        }
+      }
+      if (e.target.dataset && e.target.dataset.critLabel) {
+        const c = state.criteria.find(x => x.key === e.target.dataset.critLabel);
+        if (c) {
+          c.label = e.target.value.trim() || c.label;
+          saveState();
+          render();
+        }
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'list-search-input') {
+        state.searchQuery = e.target.value;
+        renderList();
+        const input = document.getElementById('list-search-input');
+        if (input) {
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      if (e.target.id === 'form-ai-settings') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const key = (fd.get('apiKey') || '').trim();
+        setGeminiApiKey(key);
+        const autoRun = e.target.dataset.autoRun === '1';
+        closeModal();
+        if (!key) {
+          showToast('APIキーが空のため保存しませんでした');
+          return;
+        }
+        showToast('Gemini APIキーを端末に保存しました');
+        if (autoRun) fetchAiHotelSuggestions();
+        return;
+      }
+
+      if (e.target.id === 'form-family-profile') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.familyProfile = {
+          adults: Math.max(1, Number(fd.get('adults')) || 2),
+          budgetPerNight: Math.max(5000, Number(fd.get('budgetPerNight')) || 45000),
+          childrenAges: fd.get('childrenAges').trim(),
+          departureArea: fd.get('departureArea').trim(),
+          transport: fd.get('transport').trim(),
+          intervalWeeks: Math.max(1, Number(fd.get('intervalWeeks')) || 3),
+          mealPreference: fd.get('mealPreference').trim(),
+          roomBathPreference: fd.get('roomBathPreference').trim(),
+          memo: fd.get('memo').trim()
+        };
+        saveState();
+        showToast('家族構成・旅行条件を保存しました');
+        return;
+      }
+
+      if (e.target.id === 'form-edit-hotel') {
+        e.preventDefault();
+        const id = e.target.dataset.hotelId;
+        const h = state.hotels.find(x => x.id === id);
+        if (!h) return;
+        const fd = new FormData(e.target);
+        h.name = fd.get('name').trim() || h.name;
+        h.status = fd.get('status');
+        h.checkIn = fd.get('checkIn') || '';
+        h.nights = Math.max(1, Number(fd.get('nights')) || 1);
+        h.priceMemo = fd.get('priceMemo').trim();
+        h.priceEstimate = fd.get('priceEstimate').trim();
+        h.recommendedDates = fd.get('recommendedDates').trim();
+        h.accessRoute = fd.get('accessRoute').trim();
+        h.note = fd.get('note').trim();
+        saveState();
+        closeModal();
+        render();
+        showToast('宿情報を更新しました');
+      }
+
+      if (e.target.id === 'form-add-hotel') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const newId = 'custom_' + Date.now();
+        state.hotels.unshift({
+          id: newId,
+          name: fd.get('name').trim(),
+          area: fd.get('area').trim() || '未設定',
+          url: fd.get('url').trim(),
+          priceEstimate: fd.get('priceEstimate').trim(),
+          recommendedDates: fd.get('recommendedDates').trim(),
+          accessRoute: fd.get('accessRoute').trim(),
+          summary: fd.get('summary').trim() || '手動追加した宿候補',
+          criteriaFacts: {},
+          tags: ['kids_facility'],
+          baseScores: { cospa: 3.5, kids: 3.5, bath: 3.5, meal: 3.5, access: 3.5, room: 3.5 },
+          userScores: {},
+          status: fd.get('status') || 'candidate',
+          rating: 0,
+          rejectReason: '',
+          checkIn: '',
+          nights: 1,
+          priceMemo: '',
+          note: ''
+        });
+        state.discoverOrder.unshift(newId);
+        saveState();
+        closeModal();
+        render();
+        showToast('新しい宿を追加しました');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
