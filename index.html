@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="生活アプリ" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Crect x='14' y='14' width='15' height='15' rx='4' fill='white'/%3E%3Crect x='35' y='14' width='15' height='15' rx='4' fill='white' opacity='0.85'/%3E%3Crect x='14' y='35' width='15' height='15' rx='4' fill='white' opacity='0.85'/%3E%3Crect x='35' y='35' width='15' height='15' rx='4' fill='white' opacity='0.65'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Crect x='14' y='14' width='15' height='15' rx='4' fill='white'/%3E%3Crect x='35' y='14' width='15' height='15' rx='4' fill='white' opacity='0.85'/%3E%3Crect x='14' y='35' width='15' height='15' rx='4' fill='white' opacity='0.85'/%3E%3Crect x='35' y='35' width='15' height='15' rx='4' fill='white'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -35,7 +35,7 @@
           <p class="text-[11px] text-slate-500">普段使いポータル（GitHub Pages × Google Drive運用）</p>
         </div>
       </div>
-      <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold">2 / 5 稼働中</span>
+      <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold">3 / 6 稼働中</span>
     </div>
   </header>
 
@@ -47,118 +47,136 @@
       </p>
     </section>
 
-    <section id="app-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></section>
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-800">アプリ一覧</h2>
+        <span class="text-[11px] text-slate-500">タップして起動</span>
+      </div>
+      <div id="app-list" class="grid grid-cols-1 gap-3"></div>
+    </section>
   </main>
-
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
   <script>
     const APPS = [
       {
         id: 'travel',
         title: '子連れ宿プランナー',
-        desc: '2026.12〜2027.03 オフピーク狙い・6項目好み学習・カレンダー管理',
+        subtitle: '2026.12〜2027.03 オフピーク狙い',
+        description: '家族旅行の候補宿・移動時間・予算・6項目学習を一元管理できる旅行計画アプリ',
         path: './apps/travel/index.html',
-        icon: 'compass',
-        color: 'bg-teal-600',
+        icon: 'map-pin',
+        color: 'teal',
         active: true
       },
       {
-        id: 'hotel-am-study',
-        title: 'AMstudy（ホテルAM編）',
-        desc: '契約構造・KPI・収支メカニズムのSVG図解学習＆AI質問・常識チェック',
-        path: './apps/hotel-am-study/index.html',
-        icon: 'building-2',
-        color: 'bg-teal-600',
+        id: 'recipe',
+        title: 'Myレシピ',
+        subtitle: 'いつもの食卓から育てるマイレシピ帳',
+        description: '食卓写真やメモから献立を記録し、季節・給食・在庫に合わせた献立提案やアレンジ開発ができるパーソナルレシピ帳',
+        path: './apps/recipe/index.html',
+        icon: 'chef-hat',
+        color: 'emerald',
         active: true
+      },
+      {
+        id: 'industry-study',
+        title: '業界学習アプリ',
+        subtitle: 'スキマ時間の一問一答・フラッシュカード',
+        description: '重要キーワードや業界知識をテンポよく反復学習できるモバイル向け学習ツール',
+        path: './apps/industry-study/index.html',
+        icon: 'book-open',
+        color: 'sky',
+        active: false
       },
       {
         id: 'industry-map',
         title: '業界地図学習アプリ',
-        desc: '主要企業・プレイヤー間の相関や構造を視覚的に整理',
+        subtitle: '企業・プレイヤー間の相関や構造の整理',
+        description: '業界全体のバリューチェーンや主要企業の関係性を視覚的に整理・確認するマップアプリ',
         path: './apps/industry-map/index.html',
         icon: 'network',
-        color: 'bg-sky-500',
+        color: 'indigo',
         active: false
       },
       {
         id: 'career-jobs',
         title: 'キャリア・求人スクリーニング',
-        desc: '希望条件に基づく求人の採点・比較・キャリア整理',
+        subtitle: '希望条件に基づく求人採点・キャリア整理',
+        description: '軸となる希望条件をもとに求人票をスコア化し、比較検討を効率化するキャリア管理ツール',
         path: './apps/career-jobs/index.html',
         icon: 'briefcase',
-        color: 'bg-amber-500',
+        color: 'amber',
         active: false
       },
       {
         id: 'trend-zine',
         title: '単価・業界動向の情報誌',
-        desc: '仕事に関わる単価相場や最新トレンドのマガジンビューア',
+        subtitle: '単価相場や最新トレンドのマガジンビューア',
+        description: '最新の単価相場やマーケット動向を雑誌感覚で読み返せるトレンドビューア',
         path: './apps/trend-zine/index.html',
         icon: 'newspaper',
-        color: 'bg-rose-500',
+        color: 'rose',
         active: false
       }
     ];
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
+    const COLOR_MAP = {
+      teal: { bg: 'bg-teal-50', text: 'text-teal-700', border: 'border-teal-200' },
+      emerald: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
+      sky: { bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200' },
+      indigo: { bg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-200' },
+      amber: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
+      rose: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' }
+    };
 
-    function render() {
-      const grid = document.getElementById('app-grid');
-      grid.innerHTML = APPS.map(app => {
+    function renderApps() {
+      const container = document.getElementById('app-list');
+      container.innerHTML = APPS.map(app => {
+        const theme = COLOR_MAP[app.color] || COLOR_MAP.teal;
         if (app.active) {
           return `
-            <a href="${app.path}" class="block bg-white rounded-2xl border border-slate-200 hover:border-teal-500 p-4 shadow-sm transition space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl ${app.color} text-white">
-                  <i data-lucide="${app.icon}" class="w-5 h-5"></i>
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">稼働中</span>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">${app.title}</h2>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${app.desc}</p>
-              </div>
-              <div class="pt-1 flex items-center text-xs font-bold text-teal-700">
-                <span>アプリを開く</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 ml-0.5"></i>
+            <a href="${app.path}" class="block bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:border-teal-400 active:scale-[0.99] transition">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl ${theme.bg} ${theme.text} border ${theme.border} flex items-center justify-center shrink-0">
+                    <i data-lucide="${app.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-sm font-bold text-slate-900">${app.title}</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">稼働中</span>
+                    </div>
+                    <p class="text-[11px] font-medium text-teal-700 mt-0.5">${app.subtitle}</p>
+                    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${app.description}</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0 mt-1"></i>
               </div>
             </a>
           `;
         }
         return `
-          <button type="button" data-coming-soon="${app.title}" class="text-left bg-white/70 rounded-2xl border border-dashed border-slate-300 p-4 space-y-2.5 opacity-80 hover:opacity-100 transition">
-            <div class="flex items-start justify-between gap-2">
-              <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-200 text-slate-500">
+          <div class="bg-white/70 rounded-2xl border border-slate-200/80 p-4 opacity-75">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center shrink-0">
                 <i data-lucide="${app.icon}" class="w-5 h-5"></i>
-              </span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">準備中</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-700">${app.title}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">準備中</span>
+                </div>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">${app.subtitle}</p>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${app.description}</p>
+              </div>
             </div>
-            <div>
-              <h2 class="text-sm font-bold text-slate-700">${app.title}</h2>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${app.desc}</p>
-            </div>
-          </button>
+          </div>
         `;
       }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-coming-soon]');
-      if (btn) {
-        showToast(`「${btn.dataset.comingSoon}」はこれから制作予定です`);
-      }
-    });
-
-    render();
+    window.addEventListener('DOMContentLoaded', renderApps);
   </script>
 </body>
 </html>
