@@ -4,10 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Myレシピ｜いつもの食卓から育てるマイレシピ帳</title>
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Myレシピ" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Ccircle cx='32' cy='24' r='10' fill='white'/%3E%3Crect x='20' y='30' width='24' height='16' rx='4' fill='white'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +21,12 @@
     body {
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+    a, button {
+      touch-action: manipulation;
+    }
+    a svg, button svg {
+      pointer-events: none;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -61,8 +72,8 @@
 </head>
 <body class="season-winter text-slate-900 min-h-screen flex flex-col pb-24">
 
-  <!-- トップヘッダー（季節装飾付き） -->
-  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs relative overflow-hidden">
+  <!-- トップヘッダー（季節装飾付き・API設定は歯車アイコンへ統合） -->
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs relative overflow-hidden">
     <div class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 h-13 py-2 flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1.5 min-w-0">
         <div id="header-logo-box" class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -76,16 +87,14 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onclick="openHelpModal()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-extrabold transition flex items-center justify-center shrink-0" title="使い方">
+      <!-- 右上アクション（ヘルプ ＋ 歯車設定ボタンに統合） -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openHelpModal()" class="w-8 h-8 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-extrabold transition flex items-center justify-center shrink-0" title="使い方">
           ？
         </button>
-        <button type="button" onclick="openSettingsModal()" id="api-status-badge" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">
-          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500" id="api-status-dot"></span>
-          <span id="api-status-text">API未設定</span>
-        </button>
-        <button type="button" onclick="openSettingsModal()" class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="設定">
+        <button type="button" onclick="openSettingsModal()" id="settings-gear-btn" class="relative w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 text-slate-600 hover:text-slate-900 transition flex items-center justify-center shrink-0" title="AI設定・データバックアップ">
           <i data-lucide="settings" class="w-4 h-4"></i>
+          <span id="api-status-dot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white" title="API未設定"></span>
         </button>
       </div>
     </div>
@@ -98,112 +107,91 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-6 pt-3.5">
 
     <!-- ========================================== -->
-    <!-- タブ1: 記録（写真認識＆手動メニュー記録）  -->
+    <!-- タブ1: 記録（食卓メモ・写真解析・履歴） -->
     <!-- ========================================== -->
     <section id="tab-record" class="space-y-3.5">
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 sm:p-5 space-y-3.5">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
               <i data-lucide="pen-square" class="w-4 h-4"></i>
             </span>
-            メニューを記録
+            食卓を記録する
           </h2>
-        </div>
-
-        <!-- 食卓写真からAI読み取り -->
-        <div class="relative">
-          <label for="meal-photo-input" class="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-teal-200 hover:border-teal-400 bg-teal-50/40 hover:bg-teal-50/80 rounded-2xl p-3.5 cursor-pointer transition">
-            <div class="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-2xs">
-              <i data-lucide="camera" class="w-4 h-4"></i>
-            </div>
-            <span class="text-xs font-bold text-teal-900">写真を選んでメニューを読み取る</span>
+          <label for="meal-photo-input" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>写真から読取
           </label>
           <input type="file" id="meal-photo-input" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)" />
+        </div>
 
-          <!-- 写真プレビュー -->
-          <div id="photo-preview-box" class="hidden mt-2.5 relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
-            <img id="photo-preview-img" src="" alt="選択された食卓写真" class="w-full h-36 object-cover" />
-            <div id="photo-analyzing-overlay" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2">
-              <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
-              <span class="text-xs font-bold">写真からメニュー名を解析中...</span>
-            </div>
+        <!-- 写真プレビュー -->
+        <div id="photo-preview-box" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img id="photo-preview-img" src="" alt="食卓写真プレビュー" class="w-full h-36 object-cover" />
+          <div id="photo-analyzing-overlay" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center text-white text-xs font-bold">
+            AIが写真からメニューを読み取り中...
           </div>
         </div>
 
-        <!-- 時間帯セレクト -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">時間帯</label>
-          <div class="grid grid-cols-3 gap-2" id="meal-time-selector">
-            <button type="button" data-time="朝食" onclick="selectMealTime('朝食')" class="meal-time-btn py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 transition">朝食</button>
-            <button type="button" data-time="昼食" onclick="selectMealTime('昼食')" class="meal-time-btn py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 transition">昼食</button>
-            <button type="button" data-time="夕食" onclick="selectMealTime('夕食')" class="meal-time-btn py-2 px-3 rounded-xl border-2 border-teal-600 text-xs font-bold text-teal-800 bg-teal-50/70 transition">夕食</button>
-          </div>
+        <!-- 時間帯ボタン -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-time="朝食" onclick="selectMealTime('朝食')" class="meal-time-btn py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 bg-white">朝食</button>
+          <button type="button" data-time="昼食" onclick="selectMealTime('昼食')" class="meal-time-btn py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 bg-white">昼食</button>
+          <button type="button" data-time="夕食" onclick="selectMealTime('夕食')" class="meal-time-btn py-2 px-3 rounded-xl border-2 border-teal-600 text-xs font-bold text-teal-800 bg-teal-50/70">夕食</button>
         </div>
 
-        <!-- 品目入力リスト（料理名 ＋ 3段階★） -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">メニュー名・評価</label>
-          </div>
-          <div id="dish-rows-container" class="space-y-2"></div>
-        </div>
+        <!-- メニュー入力行 -->
+        <div id="dish-rows-container" class="space-y-2"></div>
 
-        <!-- 品目を追加（記録するボタンの上部中央） -->
-        <div class="flex justify-center pt-0.5">
-          <button type="button" onclick="addDishRow()" class="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200/80 px-3.5 py-1.5 rounded-xl transition">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>品目を追加
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="addDishRow()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>品数を追加
+          </button>
+          <button type="button" onclick="saveMealLog()" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+            作った！として記録する
           </button>
         </div>
-
-        <button type="button" onclick="saveMealLog()" class="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          記録する
-        </button>
       </div>
 
-      <!-- 最近の食卓ログ -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 sm:p-5 space-y-2.5">
-        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-          <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
-          最近記録したメニュー
-        </h3>
+      <!-- 最近記録したメニュー -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4 text-teal-600"></i>
+            最近記録したメニュー
+          </h3>
+          <span class="text-[10px] text-slate-400">タップで編集・★変更・削除</span>
+        </div>
         <div id="recent-logs-list" class="space-y-2"></div>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- タブ2: 提案（メイン・副菜・汁物各4品）     -->
+    <!-- タブ2: 提案（メイン・副菜・汁物 4品ずつ） -->
     <!-- ========================================== -->
     <section id="tab-suggest" class="hidden space-y-4">
-      <!-- 今日の給食（独立セクション・平日のみ自動表示） -->
-      <div id="today-kyushoku-banner" class="hidden bg-amber-50/95 backdrop-blur-xs rounded-2xl border border-amber-200/90 shadow-2xs px-3.5 py-2.5 flex items-center gap-2 text-xs">
-        <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white font-bold text-[10px] shrink-0">今日の給食</span>
-        <p id="today-kyushoku-text" class="text-amber-950 font-bold truncate">鶏の照り焼き・ひじき煮・なめこ味噌汁</p>
-      </div>
-
-      <!-- レシピ提案ヘッダー -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </span>
-            レシピ提案
-          </h2>
-          <button type="button" id="btn-generate-all-slots" onclick="generateAllSlotSuggestions()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition inline-flex items-center gap-1 shrink-0">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            全体を入れ替え
-          </button>
+      <!-- 今日の給食バナー -->
+      <div id="today-kyushoku-banner" class="hidden p-3 rounded-2xl bg-amber-50/95 border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold text-amber-800">🍱 今日の給食（昼食と被らない献立を提案中）</p>
+          <p id="today-kyushoku-text" class="text-xs font-bold text-slate-800 truncate mt-0.5"></p>
         </div>
+        <button type="button" onclick="switchTab('profile')" class="px-2.5 py-1 rounded-xl bg-white border border-amber-200 text-amber-800 text-[10px] font-bold shrink-0">
+          献立変更
+        </button>
       </div>
 
-      <!-- メイン 4枚 -->
+      <div class="flex items-center justify-between px-0.5">
+        <p class="text-xs font-bold text-slate-600">「作りたい」を押した料理は残して入れ替えられます</p>
+        <button type="button" id="btn-generate-all-slots" onclick="generateAllSlotSuggestions()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1 shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>まとめて提案
+        </button>
+      </div>
+
+      <!-- メイン（主菜） -->
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-            メイン
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>メイン（主菜・主食）
           </h3>
           <button type="button" id="btn-gen-main" onclick="generateSlotSuggestions('main')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 text-teal-700 text-xs font-bold transition inline-flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>入れ替え
@@ -212,12 +200,11 @@
         <div id="suggest-grid-main" class="grid grid-cols-2 gap-2.5 sm:gap-3.5"></div>
       </div>
 
-      <!-- 副菜 4枚 -->
+      <!-- 副菜 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            副菜
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>副菜
           </h3>
           <button type="button" id="btn-gen-side" onclick="generateSlotSuggestions('side')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 text-teal-700 text-xs font-bold transition inline-flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>入れ替え
@@ -226,12 +213,11 @@
         <div id="suggest-grid-side" class="grid grid-cols-2 gap-2.5 sm:gap-3.5"></div>
       </div>
 
-      <!-- 汁物 4枚 -->
+      <!-- 汁物 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            汁物
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>汁物
           </h3>
           <button type="button" id="btn-gen-soup" onclick="generateSlotSuggestions('soup')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 text-teal-700 text-xs font-bold transition inline-flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>入れ替え
@@ -242,10 +228,10 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- タブ2.5: わたし流（コメント履歴・再利用・修正＆ストック・チャレンジ度） -->
+    <!-- タブ2.5: わたし流（コメント履歴・再利用・修正＆レシート読込・ストック・チャレンジ度） -->
     <!-- ========================================== -->
     <section id="tab-watashiryu" class="hidden space-y-3.5">
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-3">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -254,7 +240,7 @@
             わたし流
           </h2>
           <button type="button" onclick="clearWatashiryuInput()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition">
-            入力クリア
+            クリア
           </button>
         </div>
 
@@ -264,7 +250,7 @@
         <!-- コメント入力＆提案 -->
         <div class="space-y-2">
           <textarea id="watashiryu-comment-input" rows="2" oninput="watashiryuCommentText = this.value" placeholder="例：冷蔵庫の余り野菜で15分時短、子供も食べやすい甘辛おかず" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs sm:text-sm leading-relaxed"></textarea>
-          <button type="button" id="btn-watashiryu-generate" onclick="generateWatashiryuRecipes()" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+          <button type="button" id="btn-watashiryu-generate" onclick="generateWatashiryuRecipes()" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
             4品提案を受ける（コメントは保存）
           </button>
@@ -280,8 +266,53 @@
         </div>
       </div>
 
-      <!-- 食材・調味料ストック（折りたたみ式） -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <!-- レシート読込（独立カード・食材ストックは変更せず最大3日間優先反映） -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <button type="button" onclick="toggleReceiptAccordion()" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/70 transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-bold text-slate-900 truncate">レシート読込</h3>
+                <span id="receipt-active-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold shrink-0">優先反映中</span>
+              </div>
+              <p id="receipt-summary-line" class="text-[11px] text-slate-500 truncate">購入レシートから傷みやすい食材を優先反映（最大3日）</p>
+            </div>
+          </div>
+          <i id="receipt-accordion-icon" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform"></i>
+        </button>
+
+        <div id="receipt-accordion-body" class="hidden border-t border-slate-100 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500 leading-snug">
+              ストック設定は変更せず、傷みやすい食材から順に<strong>最大3日間</strong>レシピ提案へ優先反映します。
+            </p>
+            <label for="receipt-upload-input" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer transition inline-flex items-center gap-1 shrink-0">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>レシート選択
+            </label>
+            <input type="file" id="receipt-upload-input" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+          </div>
+
+          <div id="receipt-items-container" class="hidden space-y-2 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <span id="receipt-expiry-label" class="text-[11px] font-bold text-amber-800"></span>
+              <button type="button" onclick="clearReceiptSession()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">
+                履歴クリア
+              </button>
+            </div>
+            <div id="receipt-items-chips" class="flex flex-wrap gap-1.5"></div>
+            <button type="button" onclick="applyReceiptToWatashiryuAndGenerate()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              傷みやすい食材を優先して4品提案を受ける
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 食材・調味料ストック（折りたたみ式・いつも買う／常備食材のベース管理） -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <button type="button" onclick="togglePantryAccordion()" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/70 transition">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
@@ -289,16 +320,19 @@
             </span>
             <div class="min-w-0">
               <h3 class="text-sm font-bold text-slate-900 truncate">食材・調味料ストック</h3>
-              <p id="pantry-summary-line" class="text-[11px] text-slate-500 truncate">タップして「ない / ある / 使いたい」を設定</p>
+              <p id="pantry-summary-line" class="text-[11px] text-slate-500 truncate">いつも買う食材・だいたい常備している食材を記録</p>
             </div>
           </div>
           <i id="pantry-accordion-icon" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform"></i>
         </button>
 
         <div id="pantry-accordion-body" class="hidden border-t border-slate-100 p-3.5 space-y-3">
+          <p class="text-[11px] text-slate-500 leading-snug bg-emerald-50/60 border border-emerald-100 rounded-xl px-2.5 py-2">
+            <strong>いつも買う食材や、だいたい常備している調味料・食材</strong>を記録しておく場所です（レシート読込では自動変更されません）。
+          </p>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="pantry-category-tabs"></div>
           <div id="pantry-custom-add-box" class="hidden flex items-center gap-2">
-            <input type="text" id="pantry-custom-input" placeholder="追加したい食材・調味料名..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs" />
+            <input type="text" id="pantry-custom-input" placeholder="いつも買う食材・常備調味料名..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs" />
             <button type="button" onclick="addCustomPantryItem()" class="px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold whitespace-nowrap">追加</button>
           </div>
           <div id="pantry-items-container" class="space-y-3 max-h-72 overflow-y-auto pr-0.5"></div>
@@ -306,7 +340,7 @@
       </div>
 
       <!-- チャレンジ度（折りたたみ式） -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <button type="button" onclick="toggleChallengeAccordion()" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/70 transition">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center shrink-0">
@@ -336,7 +370,7 @@
             <span class="w-2 h-2 rounded-full bg-teal-600"></span>
             わたし流の提案（4品）
           </h3>
-          <button type="button" onclick="generateWatashiryuRecipes(true)" class="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition inline-flex items-center gap-1">
+          <button type="button" onclick="generateWatashiryuRecipes(true)" class="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>入れ替え
           </button>
         </div>
@@ -345,10 +379,10 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- タブ3: レシピ帳（作った！＆作りたい統合）  -->
+    <!-- タブ3: レシピ帳（作った！＆作りたい統合） -->
     <!-- ========================================== -->
     <section id="tab-book" class="hidden space-y-3.5">
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-2.5">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -388,10 +422,10 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- タブ4: メニュー開発                        -->
+    <!-- タブ4: メニュー開発 -->
     <!-- ========================================== -->
     <section id="tab-research" class="hidden space-y-3.5">
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-3">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -411,7 +445,7 @@
         <div id="challenge-ingredient-box" class="hidden pt-2 border-t border-slate-100 space-y-2">
           <div class="flex items-center gap-2">
             <input type="text" id="challenge-ingredient-input" placeholder="チャレンジ食材（例：れんこん、春菊、ぶり）" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs sm:text-sm" />
-            <button type="button" onclick="generateChallengeIngredientRecipes()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs whitespace-nowrap">4品提案</button>
+            <button type="button" onclick="generateChallengeIngredientRecipes()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs whitespace-nowrap">4品提案</button>
           </div>
         </div>
       </div>
@@ -423,7 +457,7 @@
             <span class="w-2 h-2 rounded-full bg-teal-600"></span>
             開発メニュー
           </h3>
-          <button type="button" id="btn-research-refresh" onclick="generateResearchThemeCards()" class="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition inline-flex items-center gap-1">
+          <button type="button" id="btn-research-refresh" onclick="generateResearchThemeCards()" class="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>入れ替え
           </button>
         </div>
@@ -437,12 +471,12 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- タブ5: 傾向好み（給食・最近の傾向・好み）   -->
+    <!-- タブ5: 傾向好み（給食・最近の傾向・好み） -->
     <!-- ========================================== -->
     <section id="tab-profile" class="hidden space-y-3.5">
 
       <!-- 1. 給食メニュー（当日含む直近3日分・休日スキップ） -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-2.5">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -454,7 +488,7 @@
             <button type="button" onclick="clearKyushokuMenus()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
               クリア
             </button>
-            <label for="kyushoku-upload-input" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs cursor-pointer transition inline-flex items-center gap-1">
+            <label for="kyushoku-upload-input" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs cursor-pointer transition inline-flex items-center gap-1">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>献立表UP
             </label>
             <input type="file" id="kyushoku-upload-input" accept="image/*" class="hidden" onchange="handleKyushokuUpload(event)" />
@@ -464,7 +498,7 @@
       </div>
 
       <!-- 2. 最近の傾向 ＆ 対になるおすすめ参考レシピ（2×2の4カード） -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-3">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-3">
         <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
           <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
             <i data-lucide="scale" class="w-4 h-4"></i>
@@ -497,7 +531,7 @@
       </div>
 
       <!-- 3. AI提案への好み・要望・気づきメモ（統合版） -->
-      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-2xs p-3.5 space-y-3">
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-3">
         <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
           <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
@@ -512,7 +546,7 @@
         <div class="pt-2.5 border-t border-slate-100 space-y-2">
           <div class="flex items-center gap-2">
             <input type="text" id="preference-memo-input" placeholder="好み・気づき・要望を追加..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs sm:text-sm" />
-            <button type="button" onclick="addPreferenceMemo()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs whitespace-nowrap">追加</button>
+            <button type="button" onclick="addPreferenceMemo()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs whitespace-nowrap">追加</button>
           </div>
           <div id="preference-memos-list" class="space-y-1.5"></div>
         </div>
@@ -559,14 +593,14 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- モーダル2: アレンジ開発最手前オーバーレイ   -->
+  <!-- モーダル2: アレンジ開発最手前オーバーレイ -->
   <!-- ========================================== -->
   <div id="arrange-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
     <div id="arrange-preview-modal-body" class="bg-white w-full max-w-md h-[92dvh] max-h-[680px] rounded-3xl shadow-2xl border-2 border-teal-400 p-4 flex flex-col justify-between overflow-y-auto"></div>
   </div>
 
   <!-- ========================================== -->
-  <!-- モーダル3: このアプリの使い方解説モーダル   -->
+  <!-- モーダル3: このアプリの使い方解説モーダル -->
   <!-- ========================================== -->
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white w-full max-w-lg max-h-[88dvh] rounded-3xl shadow-2xl border border-slate-200 p-5 flex flex-col justify-between overflow-y-auto">
@@ -590,7 +624,7 @@
         <div class="space-y-2.5 text-xs">
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
             <p class="font-bold text-teal-800 mb-0.5">1. 記録（まずは食べたものをメモ）</p>
-            <p class="text-slate-600 leading-relaxed">食卓の写真をアップするかメニュー名・★評価を入力して保存します。登録した料理は自動で「作った！」実績として蓄積されます。</p>
+            <p class="text-slate-600 leading-relaxed">食卓の写真をアップするかメニュー名・★評価を入力して保存します。登録した料理は自動で「作った！」実績として蓄積され、下の履歴タップで修正や削除ができます。</p>
           </div>
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
             <p class="font-bold text-teal-800 mb-0.5">2. 提案（メイン・副菜・汁物を4品ずつ提案）</p>
@@ -609,6 +643,35 @@
             <p class="text-slate-600 leading-relaxed">給食の献立表UP、冷蔵庫の「使いたい」食材、お子様向けや時短などの好みを設定すると、すべてのAI提案に自動反映されます。</p>
           </div>
         </div>
+
+        <!-- プライバシー・個人情報の取り扱い（折りたたみ格納） -->
+        <div class="pt-1">
+          <button type="button" onclick="togglePrivacyNotice('help')" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-900 text-xs font-bold flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              データ・個人情報の取り扱いについて（安心ガイド）
+            </span>
+            <i id="privacy-icon-help" data-lucide="chevron-down" class="w-4 h-4 text-emerald-700 shrink-0 transition-transform"></i>
+          </button>
+          <div id="privacy-body-help" class="hidden mt-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-600 leading-relaxed">
+            <div>
+              <p class="font-bold text-slate-800">1. 記録や写真は開発者・外部サーバーに一切送信されません</p>
+              <p>入力したメニュー、好み設定、給食の献立、APIキーはすべて<strong>お使いのスマホ・PCのブラウザ内（localStorage）にのみ保存</strong>されます。アプリ制作者や第三者が閲覧・収集することは一切ありません。</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800">2. ユーザー登録・ログイン不要</p>
+              <p>お名前・メールアドレス・電話番号などの個人情報の登録は不要で、そのまま安心して使い始められます。</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800">3. 写真の扱いとAI連携について</p>
+              <p>アップロードした食卓や献立表の写真は解析処理にのみ使用され、アプリ内にもサーバーにも保存されません。また、ご自身のGemini APIキーを設定した場合も、お使いの端末からGoogleのAPIへ直接通信する仕組みのため、第三者のサーバーを経由しません。</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800">4. データの削除・機種変更について</p>
+              <p>歯車マーク内の「JSONをコピー」でいつでもご自身でバックアップやデータ移行ができます。また、同画面のリセット機能やブラウザの履歴削除で端末内のデータを完全に消去できます。</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button type="button" onclick="closeHelpModal()" class="mt-4 w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm">
@@ -618,7 +681,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- モーダル4: APIキー設定＆データ管理モーダル   -->
+  <!-- モーダル4: AIキー設定＆データ管理モーダル（歯車アイコンから開く） -->
   <!-- ========================================== -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white w-full max-w-md max-h-[88dvh] rounded-3xl shadow-2xl border border-slate-200 p-5 flex flex-col justify-between overflow-y-auto space-y-4">
@@ -626,16 +689,22 @@
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="settings" class="w-4 h-4 text-teal-600"></i>
-            AI設定・データバックアップ
+            設定・AI連携・バックアップ
           </h3>
           <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <!-- Gemini APIキー設定 -->
+        <!-- Gemini APIキー設定（ステータスバッジ統合） -->
         <div class="space-y-2">
-          <label for="gemini-api-key-input" class="block text-xs font-bold text-slate-800">Google Gemini APIキー（任意）</label>
+          <div class="flex items-center justify-between">
+            <label for="gemini-api-key-input" class="block text-xs font-bold text-slate-800">Google Gemini APIキー（任意）</label>
+            <span id="modal-api-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500" id="modal-api-status-dot"></span>
+              <span id="modal-api-status-text">API未設定</span>
+            </span>
+          </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
             設定すると、写真からのメニュー自動解析やAIによる新レシピ＆専用イラストのリアルタイム生成が有効になります（ブラウザ内にのみ保存されます）。
           </p>
@@ -663,10 +732,17 @@
         </div>
 
         <!-- 初期サンプルデータへリセット -->
-        <div class="pt-3 border-t border-slate-100">
-          <button type="button" onclick="resetToInitialSamples()" class="w-full py-2.5 px-3 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <button type="button" id="btn-reset-prompt" onclick="toggleResetConfirm(true)" class="w-full py-2.5 px-3 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
             初期サンプルデータにリセットする
           </button>
+          <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+            <p class="text-xs font-bold text-rose-900">現在の記録をすべて消去して初期データに戻しますか？</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="resetToInitialSamples()" class="py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">リセット実行</button>
+              <button type="button" onclick="toggleResetConfirm(false)" class="py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold">キャンセル</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -677,7 +753,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- JavaScript ロジック                        -->
+  <!-- JavaScript ロジック -->
   <!-- ========================================== -->
   <script>
     const STORAGE_KEY = 'myrecipe_grow_state_v3';
@@ -696,9 +772,11 @@
     let isModalEditing = false;
     let isConfirmingDelete = false;
     let pendingArrangeRecipe = null;
+    let isReceiptOpen = false;
     let isPantryOpen = false;
     let isChallengeOpen = false;
     let selectedPantryCategory = 'meat_fish';
+    const RECEIPT_PRIORITY_MAX_MS = 3 * 24 * 60 * 60 * 1000;
 
     function isJapaneseHolidayOrWeekend(dateObj) {
       const day = dateObj.getDay();
@@ -765,6 +843,7 @@
         ],
         pantry: { 'キャベツ': 'have', '玉ねぎ': 'have', '卵': 'have', '大根': 'want', '鶏もも肉': 'want' },
         customPantryItems: [],
+        receiptSession: null,
         selectedPreferences: ['15分以内の時短', '取り分けしやすい'],
         preferenceMemos: [
           { id: 'memo-init-1', date: '12/1', text: '平日は洗い物が少ないワンパン料理が助かる' }
@@ -809,17 +888,7 @@
         badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
         shunBadgeClass: 'bg-sky-500/95 text-white border-sky-300/60',
         triangleFill: '#0284c7',
-        shunIngredients: ['大根', '白菜', 'かぶ', 'ほうれん草', '小松菜', 'ブロッコリー', 'カリフラワー', 'ねぎ', '長ねぎ', '春菊', '水菜', 'ごぼう', 'れんこん', '里芋', '長芋', 'さつまいも', 'にんじん', 'ゆず', 'ぶり', 'たら', '鱈', '鮭', '牡蠣', 'かき', 'かに', 'ほたて', 'あんこう'],
-        svgDecor: `
-          <svg class="w-full h-full opacity-35" viewBox="0 0 600 56" preserveAspectRatio="none">
-            <g fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round">
-              <path d="M185 10v16M177 18h16M179 12l12 12M191 12l-12 12"/>
-              <path d="M415 32v14M408 39h14M410 34l10 10M420 34l-10 10"/>
-              <circle cx="240" cy="40" r="2" fill="#7dd3fc"/>
-              <circle cx="355" cy="14" r="2.2" fill="#5eead4"/>
-              <circle cx="480" cy="16" r="1.8" fill="#7dd3fc"/>
-            </g>
-          </svg>`
+        shunIngredients: ['大根', '白菜', 'かぶ', 'ほうれん草', '小松菜', 'ブロッコリー', 'カリフラワー', 'ねぎ', '長ねぎ', '春菊', '水菜', 'ごぼう', 'れんこん', '里芋', '長芋', 'さつまいも', 'にんじん', 'ゆず', 'ぶり', 'たら', '鱈', '鮭', '牡蠣', 'かき', 'かに', 'ほたて', 'あんこう']
       },
       spring: {
         key: 'spring',
@@ -829,16 +898,7 @@
         badgeClass: 'bg-pink-50 text-pink-700 border-pink-200/80',
         shunBadgeClass: 'bg-pink-500/95 text-white border-pink-300/60',
         triangleFill: '#db2777',
-        shunIngredients: ['春キャベツ', 'キャベツ', '新玉ねぎ', '玉ねぎ', 'たけのこ', '筍', 'アスパラ', '菜の花', 'スナップえんどう', 'さやえんどう', 'そら豆', '新じゃが', 'ふき', 'うど', '三つ葉', 'セロリ', 'いちご', 'あさり', 'しらす', '鯛', 'さわら', 'かつお', 'ほたるいか'],
-        svgDecor: `
-          <svg class="w-full h-full opacity-35" viewBox="0 0 600 56" preserveAspectRatio="none">
-            <g fill="#f472b6">
-              <path d="M190 14c3-4 8-2 8 2 0 3-5 6-8 8-3-2-8-5-8-8 0-4 5-6 8-2z"/>
-              <path d="M420 30c3-4 8-2 8 2 0 3-5 6-8 8-3-2-8-5-8-8 0-4 5-6 8-2z"/>
-              <circle cx="265" cy="38" r="2.5" fill="#fbcfe8"/>
-              <circle cx="350" cy="15" r="2" fill="#f9a8d4"/>
-            </g>
-          </svg>`
+        shunIngredients: ['春キャベツ', 'キャベツ', '新玉ねぎ', '玉ねぎ', 'たけのこ', '筍', 'アスパラ', '菜の花', 'スナップえんどう', 'さやえんどう', 'そら豆', '新じゃが', 'ふき', 'うど', '三つ葉', 'セロリ', 'いちご', 'あさり', 'しらす', '鯛', 'さわら', 'かつお', 'ほたるいか']
       },
       summer: {
         key: 'summer',
@@ -848,16 +908,7 @@
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
         shunBadgeClass: 'bg-emerald-600/95 text-white border-emerald-300/60',
         triangleFill: '#059669',
-        shunIngredients: ['トマト', 'ミニトマト', 'きゅうり', 'なす', '茄子', 'ピーマン', 'パプリカ', 'オクラ', 'ゴーヤ', 'ズッキーニ', 'とうもろこし', '枝豆', 'みょうが', '大葉', 'しそ', 'モロヘイヤ', 'かぼちゃ', '冬瓜', 'さやいんげん', 'いんげん', 'あじ', '鯵', 'いわし', 'うなぎ', 'たこ', 'いか', 'すずき'],
-        svgDecor: `
-          <svg class="w-full h-full opacity-35" viewBox="0 0 600 56" preserveAspectRatio="none">
-            <g fill="none" stroke="#14b8a6" stroke-width="1.3">
-              <circle cx="195" cy="24" r="9"/>
-              <circle cx="195" cy="24" r="15" stroke-opacity="0.5"/>
-              <circle cx="425" cy="34" r="8"/>
-              <circle cx="340" cy="14" r="2.5" fill="#34d399"/>
-            </g>
-          </svg>`
+        shunIngredients: ['トマト', 'ミニトマト', 'きゅうり', 'なす', '茄子', 'ピーマン', 'パプリカ', 'オクラ', 'ゴーヤ', 'ズッキーニ', 'とうもろこし', '枝豆', 'みょうが', '大葉', 'しそ', 'モロヘイヤ', 'かぼちゃ', '冬瓜', 'さやいんげん', 'いんげん', 'あじ', '鯵', 'いわし', 'うなぎ', 'たこ', 'いか', 'すずき']
       },
       autumn: {
         key: 'autumn',
@@ -867,16 +918,7 @@
         badgeClass: 'bg-amber-50 text-amber-800 border-amber-200/80',
         shunBadgeClass: 'bg-amber-600/95 text-white border-amber-300/60',
         triangleFill: '#d97706',
-        shunIngredients: ['きのこ', 'しめじ', 'まいたけ', 'えのき', 'エリンギ', 'しいたけ', 'さつまいも', 'さつま芋', 'くり', '栗', 'かぼちゃ', '里芋', 'ごぼう', 'れんこん', '銀杏', 'ぎんなん', 'チンゲン菜', 'なす', 'さんま', '秋刀魚', '鮭', 'さば', '鯖', 'かつお'],
-        svgDecor: `
-          <svg class="w-full h-full opacity-35" viewBox="0 0 600 56" preserveAspectRatio="none">
-            <g fill="#f59e0b">
-              <path d="M188 12c5 3 7 9 3 13-4 3-10 2-13-3 3-5 5-7 10-10z"/>
-              <path d="M422 28c5 3 7 9 3 13-4 3-10 2-13-3 3-5 5-7 10-10z"/>
-              <circle cx="275" cy="38" r="2.2" fill="#fbbf24"/>
-              <circle cx="348" cy="14" r="2" fill="#ea580c"/>
-            </g>
-          </svg>`
+        shunIngredients: ['きのこ', 'しめじ', 'まいたけ', 'えのき', 'エリンギ', 'しいたけ', 'さつまいも', 'さつま芋', 'くり', '栗', 'かぼちゃ', '里芋', 'ごぼう', 'れんこん', '銀杏', 'ぎんなん', 'チンゲン菜', 'なす', 'さんま', '秋刀魚', '鮭', 'さば', '鯖', 'かつお']
       }
     };
 
@@ -909,7 +951,11 @@
     }
 
     function getGeminiApiKey() {
-      return localStorage.getItem(API_KEY_STORAGE) || '';
+      try {
+        return localStorage.getItem(API_KEY_STORAGE) || '';
+      } catch (e) {
+        return '';
+      }
     }
 
     // ------------------------------------------
@@ -951,17 +997,27 @@
     function updateApiStatusBadge() {
       const key = getGeminiApiKey();
       const dot = document.getElementById('api-status-dot');
-      const txt = document.getElementById('api-status-text');
-      const badge = document.getElementById('api-status-badge');
-      if (!dot || !txt || !badge) return;
-      if (key) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        txt.textContent = 'AI有効';
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition whitespace-nowrap';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        txt.textContent = 'API未設定';
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-[11px] font-semibold transition whitespace-nowrap';
+      const modalDot = document.getElementById('modal-api-status-dot');
+      const modalTxt = document.getElementById('modal-api-status-text');
+      const modalBadge = document.getElementById('modal-api-status-badge');
+
+      if (dot) {
+        dot.className = key
+          ? 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white'
+          : 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white';
+        dot.title = key ? 'AI有効（APIキー設定済み）' : 'API未設定';
+      }
+
+      if (modalDot && modalTxt && modalBadge) {
+        if (key) {
+          modalDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+          modalTxt.textContent = 'AI有効';
+          modalBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold';
+        } else {
+          modalDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+          modalTxt.textContent = 'API未設定';
+          modalBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold';
+        }
       }
     }
 
@@ -1033,7 +1089,7 @@
     }
 
     // ------------------------------------------
-    // レベル3: AI専用SVGサニタイズ ＋ レベル2: 具材・調理法リッチSVG描画
+    // SVGイラスト描画
     // ------------------------------------------
     function sanitizeSvgInner(rawSvg) {
       if (!rawSvg || typeof rawSvg !== 'string') return '';
@@ -1091,7 +1147,6 @@
       const genre = inferDishGenre(recipe);
       const uid = `u_${Math.random().toString(36).slice(2, 7)}`;
 
-      // 料理の完成イメージシーン判定
       const isHotpotOrMillefeuille = /鍋|ミルフィーユ|重ね蒸し|ロール白菜|ポトフ/.test(text);
       const isSpringRollOrFried = /春巻き|揚げ|フライ|竜田|カツ|唐揚げ|しんじょ/.test(text);
       const isHamburgOrSteak = /ハンバーグ|つくね|キッシュ|オムレツ/.test(text);
@@ -1107,53 +1162,45 @@
           <filter id="${uid}_food_sh" x="-15%" y="-15%" width="130%" height="135%">
             <feDropShadow dx="0" dy="1.4" stdDeviation="1.1" flood-color="#2c1205" flood-opacity="0.26"/>
           </filter>
-          <!-- 温かみのある木目ダイニングテーブル -->
           <linearGradient id="${uid}_table" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#f7efe4"/>
             <stop offset="55%" stop-color="#ede0ce"/>
             <stop offset="100%" stop-color="#dfcab0"/>
           </linearGradient>
-          <!-- 白磁リムプレート -->
           <radialGradient id="${uid}_plate" cx="48%" cy="40%" r="60%">
             <stop offset="0%" stop-color="#ffffff"/>
             <stop offset="75%" stop-color="#f8fafc"/>
             <stop offset="93%" stop-color="#e2e8f0"/>
             <stop offset="100%" stop-color="#94a3b8"/>
           </radialGradient>
-          <!-- 照り焼き・デミグラスソース -->
           <linearGradient id="${uid}_sauce" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#b45309"/>
             <stop offset="50%" stop-color="#7c2d12"/>
             <stop offset="100%" stop-color="#451a03"/>
           </linearGradient>
-          <!-- こんがり焼き色 -->
           <linearGradient id="${uid}_roast" x1="0" y1="0" x2="0.2" y2="1">
             <stop offset="0%" stop-color="#fbbf24"/>
             <stop offset="40%" stop-color="#b45309"/>
             <stop offset="85%" stop-color="#78350f"/>
             <stop offset="100%" stop-color="#451a03"/>
           </linearGradient>
-          <!-- きつね色の揚げ衣 -->
           <linearGradient id="${uid}_crispy" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fde047"/>
             <stop offset="45%" stop-color="#eab308"/>
             <stop offset="85%" stop-color="#ca8a04"/>
             <stop offset="100%" stop-color="#854d0e"/>
           </linearGradient>
-          <!-- 鮭の切り身 -->
           <linearGradient id="${uid}_salmon" x1="0" y1="0" x2="0.8" y2="1">
             <stop offset="0%" stop-color="#fed7aa"/>
             <stop offset="35%" stop-color="#fb923c"/>
             <stop offset="80%" stop-color="#ea580c"/>
             <stop offset="100%" stop-color="#9a3412"/>
           </linearGradient>
-          <!-- 藍色の和陶器小鉢 -->
           <linearGradient id="${uid}_indigo" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#2563eb"/>
             <stop offset="50%" stop-color="#1e3a8a"/>
             <stop offset="100%" stop-color="#0f172a"/>
           </linearGradient>
-          <!-- 漆塗り・土鍋ボディ -->
           <linearGradient id="${uid}_pot" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#78350f"/>
             <stop offset="50%" stop-color="#451a03"/>
@@ -1170,13 +1217,11 @@
         <path d="M52 20 C47 14, 57 9, 52 3 M80 16 C75 10, 85 5, 80 0 M108 20 C103 14, 113 9, 108 3" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
       `;
 
-      // シーン1：土鍋・ミルフィーユ鍋・ポトフの完成シーン
       if (isHotpotOrMillefeuille) {
         const brothColor = /豆乳|クリーム/.test(text) ? '#fef3c7' : /トマト/.test(text) ? '#f87171' : '#fcd34d';
         return `
           <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
             ${defs}${tableBg}${steam}
-            <!-- 土鍋の持ち手＆本体 -->
             <g filter="url(#${uid}_sh)">
               <rect x="6" y="45" width="16" height="10" rx="4" fill="#290d04"/>
               <rect x="138" y="45" width="16" height="10" rx="4" fill="#290d04"/>
@@ -1184,7 +1229,6 @@
               <ellipse cx="80" cy="48" rx="66" ry="23" fill="#290d04"/>
               <ellipse cx="80" cy="50" rx="60" ry="19.5" fill="${brothColor}"/>
             </g>
-            <!-- 重なり合う白菜と豚バラのミルフィーユ層 -->
             <g filter="url(#${uid}_food_sh)">
               <path d="M32 50 C42 36, 62 35, 72 48 C62 56, 42 56, 32 50 Z" fill="#bef264" stroke="#65a30d" stroke-width="0.5"/>
               <path d="M40 48 C48 39, 60 39, 68 48" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round" fill="none"/>
@@ -1192,18 +1236,14 @@
               <path d="M94 48 C102 39, 114 39, 122 48" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round" fill="none"/>
               <path d="M56 58 C68 45, 92 45, 104 58 C92 67, 68 67, 56 58 Z" fill="#dcfce7" stroke="#4d7c0f" stroke-width="0.5"/>
               <path d="M64 56 C74 49, 86 49, 96 56" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-              <!-- しめじ＆にんじんの彩り -->
               <ellipse cx="80" cy="40" rx="5.5" ry="4.2" fill="#f97316"/>
-              <circle cx="78.5" cy="39" r="1.4" fill="#fdba74"/>
               <ellipse cx="52" cy="39" rx="5.5" ry="3.2" fill="#92400e"/>
               <ellipse cx="108" cy="39" rx="5.5" ry="3.2" fill="#92400e"/>
-              <!-- 刻み青ねぎトッピング -->
-              <circle cx="75" cy="52" r="1.4" fill="#15803d"/><circle cx="82" cy="54" r="1.4" fill="#16a34a"/><circle cx="85" cy="50" r="1.3" fill="#15803d"/>
+              <circle cx="75" cy="52" r="1.4" fill="#15803d"/><circle cx="82" cy="54" r="1.4" fill="#16a34a"/>
             </g>
           </svg>`;
       }
 
-      // シーン2：春巻き・揚げ物・カツの完成プレート
       if (isSpringRollOrFried) {
         return `
           <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
@@ -1212,43 +1252,31 @@
               <ellipse cx="80" cy="64" rx="88" ry="36" fill="url(#${uid}_plate)" stroke="#cbd5e1" stroke-width="1.2"/>
               <ellipse cx="80" cy="64" rx="72" ry="28" fill="none" stroke="#e2e8f0" stroke-width="1"/>
             </g>
-            <!-- 付け合わせの千切りキャベツ＆レモン＆トマト -->
             <g filter="url(#${uid}_food_sh)">
               <path d="M98 46 C108 35, 128 36, 134 48 C126 55, 106 54, 98 46 Z" fill="#86efac" stroke="#22c55e" stroke-width="0.5"/>
-              <path d="M103 45 C112 39, 122 40, 129 46 M106 48 C114 43, 122 44, 127 49" stroke="#dcfce7" stroke-width="1.1" fill="none"/>
               <circle cx="124" cy="55" r="6" fill="#ef4444"/>
-              <ellipse cx="122" cy="53" rx="1.8" ry="0.9" fill="#fecaca"/>
-              <!-- くし切りレモン -->
               <path d="M104 58 A9 9 0 0 0 120 62 Z" fill="#fef08a" stroke="#eab308" stroke-width="0.8"/>
             </g>
-            <!-- サクッと揚がった春巻き（斜めカット断面で具材が見える完成盛り） -->
             <g filter="url(#${uid}_food_sh)">
-              <!-- 奥の1本 -->
               <g transform="translate(68, 44) rotate(-14)">
                 <rect x="-32" y="-7" width="64" height="14" rx="6" fill="url(#${uid}_crispy)" stroke="#a16207" stroke-width="0.6"/>
-                <path d="M-24 -3 L22 -3" stroke="#fef9c3" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
               </g>
-              <!-- 手前左の斜めカット春巻き（断面から海老・野菜・春雨が見える） -->
               <g transform="translate(56, 56) rotate(-12)">
                 <path d="M-26 -7 L14 -7 L8 7 L-26 7 C-30 7, -30 -7, -26 -7 Z" fill="url(#${uid}_crispy)" stroke="#a16207" stroke-width="0.6"/>
                 <ellipse cx="11" cy="0" rx="4.5" ry="6.8" fill="#fef3c7" stroke="#b45309" stroke-width="0.7"/>
                 <circle cx="10.5" cy="-1.5" r="2" fill="#fb7185"/>
                 <circle cx="11.5" cy="2" r="1.8" fill="#22c55e"/>
-                <path d="M-20 -3 L6 -3" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
               </g>
-              <!-- 手前右の斜めカット春巻き -->
               <g transform="translate(88, 60) rotate(-12)">
                 <path d="M-12 -7 L26 -7 C30 -7, 30 7, 26 7 L-18 7 Z" fill="url(#${uid}_crispy)" stroke="#a16207" stroke-width="0.6"/>
                 <ellipse cx="-15" cy="0" rx="4.5" ry="6.8" fill="#fef3c7" stroke="#b45309" stroke-width="0.7"/>
                 <circle cx="-15.5" cy="-1" r="2" fill="#fb7185"/>
                 <circle cx="-14.5" cy="2.2" r="1.7" fill="#16a34a"/>
-                <path d="M-6 -3 L20 -3" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
               </g>
             </g>
           </svg>`;
       }
 
-      // シーン3：汁物・スープ・シチューの完成ボウル
       if (genre === 'soup' || isCurryOrStew) {
         const soupFill = isCurryOrStew
           ? (/トマト/.test(text) ? '#dc2626' : /クリーム|シチュー|豆乳|チャウダー/.test(text) ? '#fef3c7' : '#92400e')
@@ -1261,19 +1289,15 @@
               <ellipse cx="80" cy="44" rx="64" ry="22" fill="#290d04"/>
               <ellipse cx="80" cy="47" rx="58" ry="18.5" fill="${soupFill}"/>
             </g>
-            <!-- スープの中に浮かぶ具材と生クリーム／ねぎの彩り -->
             <g filter="url(#${uid}_food_sh)">
               <path d="M48 45 C52 38, 64 38, 68 45 C64 51, 52 51, 48 45 Z" fill="#fbbf24" stroke="#92400e" stroke-width="0.5"/>
               <circle cx="96" cy="43" r="6.5" fill="#f97316"/>
               <circle cx="78" cy="52" r="6" fill="#22c55e"/>
-              <circle cx="75" cy="50" r="1.3" fill="#86efac"/><circle cx="80" cy="51" r="1.3" fill="#86efac"/>
               <rect x="64" y="42" width="10" height="9" rx="2" fill="#ffffff" opacity="0.9"/>
-              <path d="M56 50 C68 46, 92 46, 104 50" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
             </g>
           </svg>`;
       }
 
-      // シーン4：副菜・和え物・サラダの完成小鉢
       if (genre === 'side') {
         return `
           <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
@@ -1283,22 +1307,16 @@
               <ellipse cx="80" cy="44" rx="58" ry="20" fill="#1e3a8a"/>
               <ellipse cx="80" cy="46" rx="52" ry="17" fill="#f8fafc"/>
             </g>
-            <!-- こんもり立体的に盛り付けられた和え物・サラダ -->
             <g filter="url(#${uid}_food_sh)">
               <path d="M42 49 C48 32, 74 28, 86 33 C98 29, 114 36, 118 49 C104 58, 56 58, 42 49 Z" fill="#16a34a"/>
               <path d="M50 47 C58 35, 76 33, 88 38 C98 34, 108 40, 112 48 C98 55, 62 55, 50 47 Z" fill="#4ade80"/>
-              <!-- 彩り具材（にんじん・かぼちゃ・卵・白ごま） -->
               <path d="M62 42 L72 39 L70 45 Z" fill="#f97316"/>
               <path d="M88 43 L98 40 L95 46 Z" fill="#facc15"/>
               <circle cx="80" cy="36" r="4.5" fill="#fef08a"/>
-              <ellipse cx="75" cy="42" rx="1.2" ry="0.7" fill="#fef9c3"/>
-              <ellipse cx="85" cy="40" rx="1.2" ry="0.7" fill="#fef9c3"/>
-              <ellipse cx="80" cy="46" rx="1.2" ry="0.7" fill="#fef9c3"/>
             </g>
           </svg>`;
       }
 
-      // シーン5：麺類の完成どんぶり
       if (genre === 'noodle') {
         return `
           <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
@@ -1312,82 +1330,62 @@
               <path d="M34 48 C50 40, 66 54, 80 48 C94 42, 110 54, 126 48 M40 56 C54 49, 68 60, 80 56 C92 52, 106 60, 120 56" fill="none" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
               <ellipse cx="64" cy="43" rx="11" ry="6" fill="#b45309"/>
               <circle cx="96" cy="43" r="6" fill="#ffffff"/><circle cx="96" cy="43" r="3" fill="#facc15"/>
-              <circle cx="80" cy="48" r="2" fill="#15803d"/><circle cx="84" cy="46" r="1.8" fill="#16a34a"/>
             </g>
           </svg>`;
       }
 
-      // シーン6：メインプレートの完成ディッシュ（鮭ソテー／照り焼きチキン／ハンバーグ＆付け合わせ）
       const mainFoodSvg = isSalmonOrFish
         ? `
-          <!-- こんがり焼いた鮭の切り身＋レモン＋タルタル／バター -->
           <g transform="translate(68, 49) rotate(-8)">
             <path d="M-28,-5 C-14,-18 12,-17 28,-3 C30,3 23,12 11,13 C-4,15 -21,11 -28,2 Z" fill="url(#${uid}_salmon)" stroke="#9a3412" stroke-width="0.6"/>
             <path d="M-26,-4 C-13,-16 11,-15 26,-3 C15,-7 -7,-7 -26,-4 Z" fill="#334155"/>
-            <path d="M-19,-8 C-15,-1 -14,5 -12,11 M-11,-9 C-7,-1 -6,5 -4,11 M-3,-10 C1,-1 2,5 4,11 M5,-9 C9,-1 10,5 12,11 M13,-7 C16,0 17,4 18,9" stroke="#fff7ed" stroke-width="1.6" stroke-linecap="round" opacity="0.92"/>
-            <path d="M-16,-5 C-4,-10 8,-9 18,-3" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+            <path d="M-19,-8 C-15,-1 -14,5 -12,11 M-11,-9 C-7,-1 -6,5 -4,11 M-3,-10 C1,-1 2,5 4,11 M5,-9 C9,-1 10,5 12,11" stroke="#fff7ed" stroke-width="1.6" stroke-linecap="round" opacity="0.92"/>
           </g>
           <path d="M42 56 A8 8 0 0 0 56 60 Z" fill="#fef08a" stroke="#eab308" stroke-width="0.7"/>
         `
         : isShrimp
-          ? `
-            <!-- プリプリ海老のチリソース／マヨ炒め盛り -->
-            <g transform="translate(62, 47)">
-              <path d="M-14,-7 C0,-16 18,-7 14,7 C10,15 -2,13 -5,5 C-1,0 5,-1 2,-6 C-2,-9 -9,-6 -14,-7 Z" fill="#fb7185" stroke="#be123c" stroke-width="0.6"/>
-              <path d="M-7,-9 C-4,-4 -2,-2 -1,0 M0,-9 C2,-4 4,-1 5,1" stroke="#fff1f2" stroke-width="1.8" stroke-linecap="round"/>
+        ? `
+          <g transform="translate(62, 47)">
+            <path d="M-14,-7 C0,-16 18,-7 14,7 C10,15 -2,13 -5,5 C-1,0 5,-1 2,-6 C-2,-9 -9,-6 -14,-7 Z" fill="#fb7185" stroke="#be123c" stroke-width="0.6"/>
+          </g>
+          <g transform="translate(86, 54) rotate(25)">
+            <path d="M-13,-6 C0,-15 17,-6 13,6 C9,14 -2,12 -4,4 C-1,0 4,-1 2,-5 C-2,-8 -8,-5 -13,-6 Z" fill="#f43f5e" stroke="#be123c" stroke-width="0.6"/>
+          </g>
+        `
+        : `
+          <g transform="translate(66, 50)">
+            <path d="M-26,1 C-26,-11 -9,-16 8,-14 C22,-11 27,-2 22,8 C15,16 -7,16 -21,9 C-25,6 -26,3 -26,1 Z" fill="url(#${uid}_roast)" stroke="#451a03" stroke-width="0.6"/>
+            <path d="M-19,-3 C-10,-11 9,-11 19,-3 C21,2 13,7 5,5 C0,4 -4,9 -11,7 C-17,5 -21,1 -19,-3 Z" fill="url(#${uid}_sauce)"/>
+            <ellipse cx="-4" cy="-7" rx="4.5" ry="1.3" fill="#ffffff" opacity="0.85"/>
+          </g>
+          ${isHamburgOrSteak ? `
+            <g transform="translate(88, 43)">
+              <ellipse cx="0" cy="0" rx="11" ry="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5"/>
+              <circle cx="0" cy="-0.5" r="4.5" fill="#facc15"/>
             </g>
-            <g transform="translate(86, 54) rotate(25)">
-              <path d="M-13,-6 C0,-15 17,-6 13,6 C9,14 -2,12 -4,4 C-1,0 4,-1 2,-5 C-2,-8 -8,-5 -13,-6 Z" fill="#f43f5e" stroke="#be123c" stroke-width="0.6"/>
-              <path d="M-6,-8 C-3,-4 -2,-2 -1,0 M0,-8 C2,-4 3,-1 4,1" stroke="#fff1f2" stroke-width="1.6" stroke-linecap="round"/>
-            </g>
-          `
-          : `
-            <!-- 照り焼きチキン／ハンバーグ＆とろ〜り艶ソース＋目玉焼き添え -->
-            <g transform="translate(66, 50)">
-              <path d="M-26,1 C-26,-11 -9,-16 8,-14 C22,-11 27,-2 22,8 C15,16 -7,16 -21,9 C-25,6 -26,3 -26,1 Z" fill="url(#${uid}_roast)" stroke="#451a03" stroke-width="0.6"/>
-              <!-- とろりと絡む艶やかな照りソース -->
-              <path d="M-19,-3 C-10,-11 9,-11 19,-3 C21,2 13,7 5,5 C0,4 -4,9 -11,7 C-17,5 -21,1 -19,-3 Z" fill="url(#${uid}_sauce)"/>
-              <path d="M-14,-6 C-4,-10 7,-9 14,-5" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
-              <ellipse cx="-4" cy="-7" rx="4.5" ry="1.3" fill="#ffffff" opacity="0.85"/>
-            </g>
-            ${isHamburgOrSteak ? `
-              <g transform="translate(88, 43)">
-                <ellipse cx="0" cy="0" rx="11" ry="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5"/>
-                <circle cx="0" cy="-0.5" r="4.5" fill="#facc15"/>
-                <ellipse cx="-1" cy="-2" rx="1.6" ry="0.8" fill="#ffffff" opacity="0.9"/>
-              </g>
-            ` : ''}
-          `;
+          ` : ''}
+        `;
 
       return `
         <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
           ${defs}${tableBg}${steam}
-          <!-- カフェ風白磁リムプレート -->
           <g filter="url(#${uid}_sh)">
             <ellipse cx="80" cy="62" rx="88" ry="37" fill="url(#${uid}_plate)" stroke="#cbd5e1" stroke-width="1.3"/>
             <ellipse cx="80" cy="62" rx="72" ry="29" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>
           </g>
-          <!-- 付け合わせの彩り野菜（ブロッコリー・にんじんグラッセ・ミニトマト） -->
           <g filter="url(#${uid}_food_sh)">
             <circle cx="110" cy="45" r="7.5" fill="#15803d"/>
             <circle cx="120" cy="47" r="7" fill="#166534"/>
             <circle cx="115" cy="40" r="7.5" fill="#22c55e"/>
-            <circle cx="113" cy="39" r="1.4" fill="#86efac"/><circle cx="118" cy="41" r="1.3" fill="#bbf7d0"/>
             <ellipse cx="122" cy="57" rx="6.5" ry="4.5" fill="#f97316"/>
-            <ellipse cx="120" cy="55.5" rx="2.2" ry="1" fill="#fed7aa"/>
             <circle cx="107" cy="59" r="5.5" fill="#ef4444"/>
-            <ellipse cx="105" cy="57" rx="1.8" ry="0.9" fill="#fecaca"/>
             ${mainFoodSvg}
-            <!-- 仕上げの刻みねぎ・白ごま -->
-            <ellipse cx="62" cy="46" rx="1.3" ry="0.8" fill="#fef9c3"/>
-            <ellipse cx="72" cy="49" rx="1.3" ry="0.8" fill="#fef9c3"/>
-            <path d="M66 44 L70 42.5 M74 47 L78 45.5" stroke="#15803d" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </svg>`;
     }
 
     // ------------------------------------------
-    // セクション5: タブ1（記録フォーム & 写真認識）
+    // タブ1: 記録フォーム & 写真認識 & 最近記録したメニュー
     // ------------------------------------------
     function renderRecordTab() {
       selectMealTime(selectedMealTime, false);
@@ -1413,7 +1411,7 @@
           <input type="text" value="${escapeHtml(row.name)}" oninput="updateDishRowName(${idx}, this.value)" placeholder="例：鮭の塩焼き、豚汁" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs sm:text-sm" />
           <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
             ${[1, 2, 3].map(star => `
-              <button type="button" onclick="updateDishRowRating(${idx}, ${star})" class="px-1.5 py-1 rounded-lg text-[11px] font-bold transition ${row.rating >= star ? 'text-amber-500 bg-white shadow-2xs' : 'text-slate-400'}">★</button>
+              <button type="button" onclick="updateDishRowRating(${idx}, ${star})" class="px-1.5 py-1 rounded-lg text-[11px] font-bold transition ${row.rating >= star ? 'text-amber-500 bg-white shadow-xs' : 'text-slate-400'}">★</button>
             `).join('')}
           </div>
           ${dishRows.length > 1 ? `
@@ -1463,7 +1461,7 @@
         if (previewBox) previewBox.classList.remove('hidden');
 
         if (!getGeminiApiKey()) {
-          showToast('写真をセットしました（APIキー未設定のため手動入力してください）', 'info');
+          showToast('写真をセットしました（右上の歯車からAPIキー設定で自動読取できます）', 'info');
           return;
         }
 
@@ -1517,6 +1515,7 @@
         return;
       }
       const now = Date.now();
+      const recordedIds = [];
 
       validRows.forEach((row, i) => {
         const cleanName = row.name.trim();
@@ -1526,9 +1525,11 @@
           existing.rating = row.rating || existing.rating || 3;
           existing.mealTime = selectedMealTime;
           existing.createdAt = now + i;
+          recordedIds.push(existing.id);
         } else {
+          const newId = `rec-${now}-${i}`;
           appState.recipes.unshift({
-            id: `rec-${now}-${i}`,
+            id: newId,
             name: cleanName,
             mealTime: selectedMealTime,
             method: guessMethodFromName(cleanName),
@@ -1542,6 +1543,7 @@
             sourceType: 'manual',
             createdAt: now + i
           });
+          recordedIds.push(newId);
         }
       });
 
@@ -1549,6 +1551,7 @@
         id: `log-${now}`,
         mealTime: selectedMealTime,
         dishes: validRows.map(r => r.name.trim()),
+        recipeIds: recordedIds,
         createdAt: now
       });
 
@@ -1563,50 +1566,101 @@
     }
 
     function deleteMealLog(logId) {
-      appState.mealLogs = appState.mealLogs.filter(l => l.id !== logId);
+      appState.mealLogs = (appState.mealLogs || []).filter(l => l.id !== logId);
       saveState();
       renderRecentLogs();
       showToast('記録履歴を削除しました', 'info');
     }
 
+    // 記録履歴の料理名から該当レシピを取得（万一recipesに無い場合も自動補完して確実に開けるようにする）
+    function resolveRecipeForLogDish(dishName, mealTime, fallbackId) {
+      let rec = null;
+      if (fallbackId) {
+        rec = appState.recipes.find(r => r.id === fallbackId);
+      }
+      if (!rec) {
+        rec = appState.recipes.find(r => r.name === dishName);
+      }
+      if (!rec) {
+        rec = {
+          id: `rec-auto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: dishName,
+          mealTime: mealTime || '夕食',
+          method: guessMethodFromName(dishName),
+          slot: inferDishGenre({ name: dishName }),
+          status: 'cooked',
+          rating: 3,
+          ingredients: dishName,
+          seasonings: '基本調味料',
+          steps: 'いつもの手順で調理。',
+          tip: '食卓に記録されたお気に入りメニュー。',
+          sourceType: 'manual',
+          createdAt: Date.now()
+        };
+        appState.recipes.unshift(rec);
+        saveState();
+      }
+      return rec;
+    }
+
     function renderRecentLogs() {
       const container = document.getElementById('recent-logs-list');
       if (!container) return;
-      if (!appState.mealLogs || appState.mealLogs.length === 0) {
+
+      const logs = appState.mealLogs || [];
+      if (logs.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだ記録がありません。上のフォームから記録してみましょう！</p>`;
         return;
       }
-      container.innerHTML = appState.mealLogs.slice(0, 8).map(log => {
-        const d = new Date(log.createdAt);
+
+      const validLogsHtml = logs.slice(0, 10).map(log => {
+        const d = new Date(log.createdAt || Date.now());
         const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
-        const existingDishes = (log.dishes || []).filter(dishName => appState.recipes.some(r => r.name === dishName));
-        if (existingDishes.length === 0) return '';
+        const dishes = Array.isArray(log.dishes) ? log.dishes : [];
+        if (dishes.length === 0) return '';
+
+        const dishButtonsHtml = dishes.map((dishName, idx) => {
+          const hintId = Array.isArray(log.recipeIds) ? log.recipeIds[idx] : null;
+          const rec = resolveRecipeForLogDish(dishName, log.mealTime, hintId);
+          const stars = renderStarString(rec.rating);
+          return `
+            <button type="button" onclick="openRecipeDetailModal('${escapeHtml(rec.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 active:scale-[0.98] text-xs font-bold text-slate-800 shadow-2xs transition cursor-pointer">
+              <span>${escapeHtml(rec.name)}</span>
+              ${stars ? `<span class="text-[10px] text-amber-500">${stars}</span>` : ''}
+              <i data-lucide="chevron-right" class="w-3 h-3 text-slate-400"></i>
+            </button>
+          `;
+        }).join('');
+
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold text-slate-500">${dateStr}</span>
-              <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-bold">${escapeHtml(log.mealTime)}</span>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-500">${dateStr}</span>
+                <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200/60 text-[10px] font-bold">${escapeHtml(log.mealTime || '夕食')}</span>
+              </div>
+              <button type="button" onclick="deleteMealLog('${escapeHtml(log.id)}')" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="この記録履歴を削除">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>履歴削除
+              </button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${existingDishes.map(dishName => {
-                const rec = appState.recipes.find(r => r.name === dishName);
-                const stars = rec ? renderStarString(rec.rating) : '';
-                return `
-                  <button type="button" onclick="${rec ? `openRecipeDetailModal('${rec.id}')` : ''}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-teal-400 text-xs font-bold text-slate-800 transition">
-                    <span>${escapeHtml(dishName)}</span>
-                    ${stars ? `<span class="text-[10px] text-amber-500">${stars}</span>` : ''}
-                  </button>
-                `;
-              }).join('')}
+              ${dishButtonsHtml}
             </div>
           </div>
         `;
-      }).join('');
+      }).filter(Boolean).join('');
+
+      if (!validLogsHtml) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだ記録がありません。上のフォームから記録してみましょう！</p>`;
+      } else {
+        container.innerHTML = validLogsHtml;
+      }
+
       if (window.lucide) lucide.createIcons();
     }
 
     // ------------------------------------------
-    // セクション6: タブ2（今日提案：メイン・副菜・汁物各4品）
+    // タブ2: 提案（メイン・副菜・汁物各4品）
     // ------------------------------------------
     function renderTodayKyushokuBanner() {
       const banner = document.getElementById('today-kyushoku-banner');
@@ -1639,23 +1693,21 @@
       const cardBorderClass = isMade
         ? 'border-teal-400 ring-1 ring-teal-200'
         : isWanted
-          ? 'border-pink-400 ring-1 ring-pink-200'
-          : isPro
-            ? 'border-2 border-slate-900 ring-1 ring-amber-400/50 shadow-sm'
-            : 'border-slate-200';
+        ? 'border-pink-400 ring-1 ring-pink-200'
+        : isPro
+        ? 'border-2 border-slate-900 ring-1 ring-amber-400/50 shadow-sm'
+        : 'border-slate-200';
 
       return `
-        <div class="bg-white rounded-2xl border ${cardBorderClass} shadow-2xs overflow-hidden flex flex-col justify-between transition hover:border-teal-400">
+        <div class="bg-white rounded-2xl border ${cardBorderClass} shadow-xs overflow-hidden flex flex-col justify-between transition hover:border-teal-400">
           <!-- イラスト（上部） -->
-          <div onclick="openRecipeDetailModal('${recipe.id}')" class="relative w-full h-24 bg-slate-50 border-b ${isPro ? 'border-slate-800' : 'border-slate-100'} cursor-pointer active:opacity-90 overflow-hidden">
+          <div onclick="openRecipeDetailModal('${escapeHtml(recipe.id)}')" class="relative w-full h-24 bg-slate-50 border-b ${isPro ? 'border-slate-800' : 'border-slate-100'} cursor-pointer active:opacity-90 overflow-hidden">
             ${getRecipeSvgIllustration(recipe)}
-            <!-- 左上：すっきり1ピルの食材・調理法ラベル -->
             <div class="absolute top-1.5 left-1.5 pointer-events-none">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isPro ? 'bg-slate-900/90 text-amber-200 border border-amber-400/40' : 'bg-white/95 text-slate-700 border border-slate-200/80'} shadow-2xs">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isPro ? 'bg-slate-900/90 text-amber-200 border border-amber-400/40' : 'bg-white/95 text-slate-700 border border-slate-200/80'} shadow-xs">
                 ${escapeHtml(ingShort)}・${escapeHtml(methodShort)}
               </span>
             </div>
-            <!-- 左下：旬バッジ or プロ仕様ラベル -->
             <div class="absolute bottom-1.5 left-1.5 flex items-center gap-1 pointer-events-none">
               ${isPro ? `
                 <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-extrabold tracking-wider bg-slate-900 text-amber-300 border border-amber-400/50 shadow-xs leading-none">
@@ -1668,27 +1720,26 @@
                 </span>
               ` : ''}
             </div>
-            <!-- 右上：★ブランク or 評価済★ -->
-            <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${stars ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-400 border border-slate-200'} shadow-2xs">
+            <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${stars ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-400 border border-slate-200'} shadow-xs">
               ${stars || '☆'}
             </span>
           </div>
 
-          <!-- 3等分ピル型アクションバー（再タップで取り消し可能） -->
+          <!-- 3等分ピル型アクションバー -->
           <div class="grid grid-cols-3 gap-1 p-1.5 ${isPro ? 'bg-slate-900/5' : 'bg-slate-50/80'} border-b border-slate-100">
-            <button type="button" onclick="markCardAction('${recipe.id}', 'cooked', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center ${isMade ? 'bg-teal-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-400'}">
+            <button type="button" onclick="markCardAction('${escapeHtml(recipe.id)}', 'cooked', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center ${isMade ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-400'}">
               作った！
             </button>
-            <button type="button" onclick="markCardAction('${recipe.id}', 'wanted', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center ${isWanted ? 'bg-pink-500 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-pink-400'}">
+            <button type="button" onclick="markCardAction('${escapeHtml(recipe.id)}', 'wanted', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center ${isWanted ? 'bg-pink-500 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-pink-400'}">
               作りたい
             </button>
-            <button type="button" onclick="markCardAction('${recipe.id}', 'skip', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center bg-white border border-slate-200 text-slate-500 hover:bg-slate-100">
+            <button type="button" onclick="markCardAction('${escapeHtml(recipe.id)}', 'skip', '${context}')" class="py-1 px-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition text-center bg-white border border-slate-200 text-slate-500 hover:bg-slate-100">
               見送り
             </button>
           </div>
 
           <!-- メニュー名＆おすすめコメント -->
-          <div onclick="openRecipeDetailModal('${recipe.id}')" class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between cursor-pointer active:bg-slate-50/80">
+          <div onclick="openRecipeDetailModal('${escapeHtml(recipe.id)}')" class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between cursor-pointer active:bg-slate-50/80">
             <h4 class="text-[11px] sm:text-xs font-bold text-slate-900 leading-tight line-clamp-3 mb-1 break-words">${escapeHtml(recipe.name)}</h4>
             <p class="text-[10px] sm:text-[11px] text-slate-500 leading-snug line-clamp-1">${escapeHtml(recipe.tip || recipe.ingredients || '')}</p>
           </div>
@@ -1706,7 +1757,6 @@
         const grid = document.getElementById(`suggest-grid-${slot}`);
         if (!grid) return;
 
-        // 足りない場合はサンプルから補完して必ず4枚枠を確保
         let poolItems = appState.recipes.filter(r => r.slot === slot && r.status !== 'skipped');
         if (poolItems.length < 4) {
           const fallbackPool = FALLBACK_SLOT_POOL[slot] || FALLBACK_SLOT_POOL.main;
@@ -1729,9 +1779,6 @@
           }
         }
 
-        // 2x2配列ルール：
-        // 1) 右下(index 3)は常にプロカード（challengeLevel >= 5）
-        // 2) プロカードに「作りたい」がついている場合は、右下にそのプロを残しつつ左下(index 2)にももう1枚プロを配置
         const proItems = poolItems.filter(r => Number(r.challengeLevel || 0) >= 5);
         const normalItems = poolItems.filter(r => Number(r.challengeLevel || 0) < 5);
 
@@ -1744,7 +1791,6 @@
           bottomLeftPro = wantedPros[1] || otherPros[0] || null;
         }
 
-        // プロカードが1枚も無い場合は右下にプロカードを1枚自動補充
         if (!bottomRightPro) {
           const proPool = FALLBACK_PRO_POOL[slot] || FALLBACK_PRO_POOL.main;
           const newPro = {
@@ -1768,7 +1814,6 @@
         const ordered = [];
 
         if (bottomLeftPro) {
-          // 上段2枚（index 0, 1）＋ 左下プロ（index 2）＋ 右下プロ（index 3）
           const topTwo = topSlots.slice(0, 2);
           while (topTwo.length < 2 && normalItems.length > 0) {
             const fallbackItem = normalItems.find(n => !topTwo.includes(n));
@@ -1777,7 +1822,6 @@
           }
           ordered.push(...topTwo, bottomLeftPro, bottomRightPro);
         } else {
-          // 上段2枚＋左下1枚（index 0, 1, 2）＋ 右下プロ（index 3）
           const firstThree = topSlots.slice(0, 3);
           while (firstThree.length < 3) {
             const extraPro = otherPros.find(p => !usedIds.has(p.id) && !firstThree.includes(p));
@@ -1851,6 +1895,13 @@
 
     function buildPersonalizationPromptContext() {
       const cooked = appState.recipes.filter(r => r.status === 'cooked').slice(0, 12).map(r => `${r.name}(★${r.rating || 2})`).join('、');
+      const activeReceipt = getActiveReceiptSession();
+      const receiptUrgent = activeReceipt
+        ? activeReceipt.items.filter(i => i.perishable === 'high').map(i => i.name).join('、')
+        : '';
+      const receiptOther = activeReceipt
+        ? activeReceipt.items.filter(i => i.perishable !== 'high').map(i => i.name).join('、')
+        : '';
       const wantIngredients = Object.entries(appState.pantry || {}).filter(([, v]) => v === 'want').map(([k]) => k).join('、');
       const haveIngredients = Object.entries(appState.pantry || {}).filter(([, v]) => v === 'have').map(([k]) => k).join('、');
       const prefs = (appState.selectedPreferences || []).join('、');
@@ -1864,6 +1915,8 @@
 【現在の季節】${season.label}（旬の食材：${season.shunIngredients.slice(0, 10).join('、')}）
 【チャレンジ度（手間レベル）】Lv.${cLevel}（${challengeMeta.label}）：${challengeMeta.promptHint}
 【最近作った家庭の定番】${cooked || 'なし'}
+${receiptUrgent ? `【レシート購入・最優先で使い切りたい傷みやすい食材（残り${activeReceipt.remainingDays}日）】${receiptUrgent}` : ''}
+${receiptOther ? `【レシート購入・その他の食材】${receiptOther}` : ''}
 【優先して使いたい食材】${wantIngredients || '指定なし'}
 【家にある常備食材】${haveIngredients || '指定なし'}
 【好み・要望テーマ】${prefs || '指定なし'}
@@ -1918,7 +1971,6 @@ ${context}
 
 【重要ルール】
 ・各レシピに、幅160×高さ90のSVG内部要素（svgInner）を必ず含めてください（<svg>タグ自体は不要、中の<rect><ellipse><circle><path>等のみ）。
-・イラストは「具材が主役で枠いっぱいに大きく描かれているクローズアップ構図」にしてください。お皿・小鉢・スープカップ等の器は枠の下部に見切れるほど大きく描き、その上の具材素材（鮭の切り身、ブロッコリー、れんこん、白菜、卵など）を特大サイズでハッキリ描画してください（メイン＝特大横長皿、副菜＝大きな藍色の小鉢、汁物＝大きなスープカップと湯気）。
 ・「ingredients（主な食材）」には純粋な食材のみを記載し、塩・しょうゆ・みりん・油などの調味料は一切含めないでください（調味料は必ず「seasonings」に記載）。
 ・「challengeLevel」には手間度合い（1:超お手軽〜5:春巻きやロール巻き・丁寧な仕込みを伴うプロ級家庭料理）の整数を入れてください。
 ・出力は以下のJSON配列のみを返してください。
@@ -1988,7 +2040,6 @@ ${context}
           const proPool = FALLBACK_PRO_POOL[slot] || FALLBACK_PRO_POOL.main;
           const normalPool = FALLBACK_SLOT_POOL[slot] || FALLBACK_SLOT_POOL.main;
 
-          // 必要なプロ級カードを確保
           const proCandidates = proPool.filter(p => !usedNames.has(p.name));
           const proSrc = proCandidates.length >= needProCount ? proCandidates : proPool;
           const newProItems = proSrc.slice(0, needProCount).map((item, i) => ({
@@ -2003,7 +2054,6 @@ ${context}
             createdAt: Date.now() + i
           }));
 
-          // 残りの通常カードを確保
           const needNormalCount = Math.max(0, needCount - newProItems.length);
           const normalCandidates = normalPool.filter(p => !usedNames.has(p.name));
           const normalSrc = normalCandidates.length >= needNormalCount ? normalCandidates : normalPool;
@@ -2022,7 +2072,6 @@ ${context}
           newItems = [...newNormalItems, ...newProItems];
         }
 
-        // 未採用（suggested）の古い候補を削除し、keepList + newItems を先頭に配置
         appState.recipes = appState.recipes.filter(r => !(r.slot === slot && r.status === 'suggested'));
         appState.recipes = [...keepList, ...newItems, ...appState.recipes.filter(r => r.slot !== slot || (r.status !== 'wanted' && r.feedback !== 'like'))];
         saveState();
@@ -2078,6 +2127,7 @@ ${context}
       saveState();
       if (currentTab === 'suggest') renderSuggestTab();
     }
+
     function replaceSingleWatashiryuRecipe(skippedRecipe) {
       const comment = watashiryuCommentText || 'おまかせ';
       const usedNames = new Set(appState.recipes.filter(r => r.sourceType === 'watashiryu' && r.status !== 'skipped').map(r => r.name));
@@ -2166,6 +2216,7 @@ ${context}
       saveState();
       if (currentTab === 'research') renderResearchTab();
     }
+
     function replaceSingleCounterRecipe(skippedRecipe) {
       const usedNames = new Set(appState.recipes.filter(r => r.slot === 'counter' && r.status !== 'skipped').map(r => r.name));
       usedNames.add(skippedRecipe.name);
@@ -2192,6 +2243,21 @@ ${context}
       if (currentTab === 'profile') renderRecentTrendsAndCounterRecipes();
     }
 
+    // ------------------------------------------
+    // レシピ詳細・編集・削除モーダル（一本化・確実発火）
+    // ------------------------------------------
+    function openRecipeDetailModal(recipeId) {
+      const recipe = appState.recipes.find(r => r.id === recipeId);
+      if (!recipe) {
+        showToast('該当のレシピデータが見つかりませんでした', 'error');
+        return;
+      }
+      activeModalRecipeId = recipeId;
+      isModalEditing = false;
+      isConfirmingDelete = false;
+      renderRecipeDetailModal();
+    }
+
     function toggleModalEditMode() {
       isModalEditing = !isModalEditing;
       isConfirmingDelete = false;
@@ -2211,14 +2277,25 @@ ${context}
     function confirmDeleteModalRecipe() {
       const recipe = appState.recipes.find(r => r.id === activeModalRecipeId);
       if (!recipe) return;
+      const targetId = recipe.id;
       const targetName = recipe.name;
-      appState.recipes = appState.recipes.filter(r => r.id !== activeModalRecipeId);
+
+      appState.recipes = appState.recipes.filter(r => r.id !== targetId);
       appState.mealLogs = (appState.mealLogs || [])
-        .map(log => ({
-          ...log,
-          dishes: (log.dishes || []).filter(d => d !== targetName)
-        }))
+        .map(log => {
+          const nextDishes = [];
+          const nextIds = [];
+          (log.dishes || []).forEach((d, idx) => {
+            const rid = Array.isArray(log.recipeIds) ? log.recipeIds[idx] : null;
+            if (rid !== targetId && d !== targetName) {
+              nextDishes.push(d);
+              if (rid) nextIds.push(rid);
+            }
+          });
+          return { ...log, dishes: nextDishes, recipeIds: nextIds };
+        })
         .filter(log => log.dishes.length > 0);
+
       saveState();
       closeRecipeDetailModal();
       if (currentTab === 'record') renderRecentLogs();
@@ -2233,13 +2310,9 @@ ${context}
     function closeRecipeDetailModal() {
       activeModalRecipeId = null;
       isModalEditing = false;
+      isConfirmingDelete = false;
       const modal = document.getElementById('recipe-detail-modal');
       if (modal) modal.classList.add('hidden');
-    }
-
-    function toggleModalEditMode() {
-      isModalEditing = !isModalEditing;
-      renderRecipeDetailModal();
     }
 
     function setModalRecipeRating(star) {
@@ -2248,6 +2321,7 @@ ${context}
       recipe.rating = star;
       saveState();
       renderRecipeDetailModal();
+      if (currentTab === 'record') renderRecentLogs();
       if (currentTab === 'suggest') renderSuggestTab();
       if (currentTab === 'book') renderBookList();
       if (currentTab === 'research') renderResearchTab();
@@ -2262,8 +2336,8 @@ ${context}
       const defaultStatus = recipe.sourceType === 'research'
         ? 'research_candidate'
         : recipe.sourceType === 'counter'
-          ? 'counter'
-          : 'suggested';
+        ? 'counter'
+        : 'suggested';
 
       if (statusChoice === 'cooked') {
         if (recipe.status === 'cooked') {
@@ -2287,6 +2361,7 @@ ${context}
       }
       saveState();
       renderRecipeDetailModal();
+      if (currentTab === 'record') renderRecentLogs();
       if (currentTab === 'suggest') renderSuggestTab();
       if (currentTab === 'book') renderBookList();
       if (currentTab === 'research') renderResearchTab();
@@ -2297,6 +2372,7 @@ ${context}
     function saveModalRecipeEdits() {
       const recipe = appState.recipes.find(r => r.id === activeModalRecipeId);
       if (!recipe) return;
+      const oldName = recipe.name;
       const nameVal = document.getElementById('edit-rec-name')?.value?.trim();
       if (!nameVal) {
         showToast('料理名を入力してください', 'error');
@@ -2310,6 +2386,17 @@ ${context}
       recipe.steps = document.getElementById('edit-rec-steps')?.value?.trim() || '';
       recipe.tip = document.getElementById('edit-rec-tip')?.value?.trim() || '';
 
+      // 記録ログ内の料理名表示も同期更新
+      (appState.mealLogs || []).forEach(log => {
+        if (Array.isArray(log.dishes)) {
+          log.dishes = log.dishes.map((d, idx) => {
+            const rid = Array.isArray(log.recipeIds) ? log.recipeIds[idx] : null;
+            if (rid === recipe.id || d === oldName) return nameVal;
+            return d;
+          });
+        }
+      });
+
       saveState();
       isModalEditing = false;
       renderRecipeDetailModal();
@@ -2320,36 +2407,6 @@ ${context}
       if (currentTab === 'watashiryu') renderWatashiryuTab();
       if (currentTab === 'profile') renderProfileTab();
       showToast('レシピ内容を更新しました');
-    }
-
-    async function regenerateSingleRecipeSvg(recipeId) {
-      const recipe = appState.recipes.find(r => r.id === recipeId);
-      if (!recipe) return;
-      if (!getGeminiApiKey()) {
-        showToast('イラスト再描画には設定からGemini APIキーを入力してください', 'info');
-        return;
-      }
-      showToast('専用イラストを描き直しています...', 'info');
-      try {
-        const prompt = `料理名「${recipe.name}」（主な食材：${recipe.ingredients || '不明'}、調理法：${recipe.method}）の美味しそうな俯瞰イラストを、幅160×高さ90のSVG内部要素（<rect><ellipse><circle><path>等のみ、<svg>タグは不要）で描いてください。JSON形式 {"svgInner": "..."} のみ返してください。`;
-        const resText = await callGeminiApi({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        });
-        const parsed = parseJsonFromGeminiText(resText);
-        if (parsed.svgInner) {
-          recipe.svgInner = parsed.svgInner;
-          saveState();
-          renderRecipeDetailModal();
-          if (currentTab === 'suggest') renderSuggestTab();
-          if (currentTab === 'book') renderBookList();
-          if (currentTab === 'research') renderResearchTab();
-          if (currentTab === 'profile') renderProfileTab();
-          showToast('新しい専用イラストを描画しました！');
-        }
-      } catch (e) {
-        showToast('イラストの再描画に失敗しました', 'error');
-      }
     }
 
     function renderRecipeDetailModal() {
@@ -2369,22 +2426,22 @@ ${context}
             <div class="relative w-full h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 mb-2">
               ${getRecipeSvgIllustration(recipe)}
               <div class="absolute top-1.5 left-1.5 flex items-center gap-1 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-slate-700 border border-slate-200 shadow-2xs">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-slate-700 border border-slate-200 shadow-xs">
                   ${escapeHtml(recipe.mealTime)} / ${escapeHtml(recipe.method)}
                 </span>
               </div>
               ${seasonalInfo ? `
                 <div class="absolute bottom-1.5 left-1.5 pointer-events-none">
-                  <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${seasonalInfo.season.shunBadgeClass} border shadow-2xs">
+                  <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${seasonalInfo.season.shunBadgeClass} border shadow-xs">
                     ${seasonalInfo.season.icon} 旬（${escapeHtml(seasonalInfo.matched.slice(0, 2).join('・'))}）
                   </span>
                 </div>
               ` : ''}
               <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
-                <button type="button" onclick="toggleModalEditMode()" class="px-2 py-1 rounded-lg bg-white/95 border border-slate-200 text-slate-700 text-[10px] font-bold shadow-2xs hover:bg-slate-100 inline-flex items-center gap-1">
+                <button type="button" onclick="toggleModalEditMode()" class="px-2 py-1 rounded-lg bg-white/95 border border-slate-200 text-slate-700 text-[10px] font-bold shadow-xs hover:bg-slate-100 inline-flex items-center gap-1">
                   <i data-lucide="pencil" class="w-3 h-3"></i>${isModalEditing ? '戻る' : '編集'}
                 </button>
-                <button type="button" onclick="promptModalDeleteConfirm()" class="px-2 py-1 rounded-lg bg-white/95 border border-rose-200 text-rose-600 text-[10px] font-bold shadow-2xs hover:bg-rose-50 inline-flex items-center gap-1">
+                <button type="button" onclick="promptModalDeleteConfirm()" class="px-2 py-1 rounded-lg bg-white/95 border border-rose-200 text-rose-600 text-[10px] font-bold shadow-xs hover:bg-rose-50 inline-flex items-center gap-1">
                   <i data-lucide="trash-2" class="w-3 h-3"></i>削除
                 </button>
               </div>
@@ -2445,7 +2502,7 @@ ${context}
                   <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(recipe.name)}</h3>
                   <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
                     ${[1, 2, 3].map(s => `
-                      <button type="button" onclick="setModalRecipeRating(${s})" class="px-2 py-1 rounded-lg text-xs font-bold transition ${(recipe.rating || 0) >= s ? 'bg-amber-400 text-slate-950 shadow-2xs' : 'text-slate-400'}">★</button>
+                      <button type="button" onclick="setModalRecipeRating(${s})" class="px-2 py-1 rounded-lg text-xs font-bold transition ${(recipe.rating || 0) >= s ? 'bg-amber-400 text-slate-950 shadow-xs' : 'text-slate-400'}">★</button>
                     `).join('')}
                   </div>
                 </div>
@@ -2480,15 +2537,14 @@ ${context}
                 変更を保存する
               </button>
             ` : `
-              <!-- 二択（作った！／作りたい）＋ アレンジ開発 -->
               <div class="grid grid-cols-3 gap-1.5">
-                <button type="button" onclick="applyModalStatusChoice('cooked')" class="py-2.5 px-1.5 rounded-xl font-bold text-[11px] sm:text-xs whitespace-nowrap transition ${isCooked ? 'bg-teal-600 text-white shadow-2xs' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200'}">
+                <button type="button" onclick="applyModalStatusChoice('cooked')" class="py-2.5 px-1.5 rounded-xl font-bold text-[11px] sm:text-xs whitespace-nowrap transition ${isCooked ? 'bg-teal-600 text-white shadow-xs' : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200'}">
                   作った！
                 </button>
-                <button type="button" onclick="applyModalStatusChoice('wanted')" class="py-2.5 px-1.5 rounded-xl font-bold text-[11px] sm:text-xs whitespace-nowrap transition ${isWanted ? 'bg-pink-500 text-white shadow-2xs' : 'bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200'}">
+                <button type="button" onclick="applyModalStatusChoice('wanted')" class="py-2.5 px-1.5 rounded-xl font-bold text-[11px] sm:text-xs whitespace-nowrap transition ${isWanted ? 'bg-pink-500 text-white shadow-xs' : 'bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200'}">
                   作りたい
                 </button>
-                <button type="button" onclick="runArrangeDevelopment('${recipe.id}')" class="py-2.5 px-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] sm:text-xs whitespace-nowrap shadow-2xs transition inline-flex items-center justify-center gap-1">
+                <button type="button" onclick="runArrangeDevelopment('${escapeHtml(recipe.id)}')" class="py-2.5 px-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] sm:text-xs whitespace-nowrap shadow-xs transition inline-flex items-center justify-center gap-1">
                   <i data-lucide="wand-2" class="w-3 h-3 shrink-0"></i>アレンジ開発
                 </button>
               </div>
@@ -2505,7 +2561,7 @@ ${context}
     }
 
     // ------------------------------------------
-    // セクション8: タブ3（レシピ帳：作った！＆作りたい統合）
+    // タブ3: レシピ帳（作った！＆作りたい統合）
     // ------------------------------------------
     function setBookStatusFilter(filter) {
       bookStatusFilter = filter;
@@ -2535,7 +2591,6 @@ ${context}
       const query = (document.getElementById('book-search-input')?.value || '').trim().toLowerCase();
       if (!container) return;
 
-      // 「作った！」と「作りたい」を統合
       let items = appState.recipes.filter(r => r.status === 'cooked' || r.status === 'wanted' || r.feedback === 'like');
 
       if (query) {
@@ -2546,12 +2601,10 @@ ${context}
         );
       }
 
-      // 1段目（ステータス・評価）フィルタ適用
       if (bookStatusFilter === 'cooked') items = items.filter(r => r.status === 'cooked');
       if (bookStatusFilter === 'wanted') items = items.filter(r => r.status === 'wanted' || r.feedback === 'like');
       if (bookStatusFilter === 'star3') items = items.filter(r => (r.rating || 0) >= 3);
 
-      // 2段目（ジャンル）フィルタ適用（1段目と同時掛け合わせ）
       if (bookGenreFilter === 'main') items = items.filter(r => inferDishGenre(r) === 'main');
       if (bookGenreFilter === 'side') items = items.filter(r => inferDishGenre(r) === 'side');
       if (bookGenreFilter === 'soup') items = items.filter(r => inferDishGenre(r) === 'soup');
@@ -2563,7 +2616,7 @@ ${context}
         container.innerHTML = `
           <div class="bg-white/90 rounded-2xl border border-slate-200 p-8 text-center space-y-1">
             <p class="text-sm font-bold text-slate-600">該当するレシピがまだありません</p>
-            <p class="text-xs text-slate-400">「1.記録」で食事を保存するか、「2.今日提案」で「作った！」「作りたい」を押すとここに集まります</p>
+            <p class="text-xs text-slate-400">「記録」で食事を保存するか、「提案」で「作った！」「作りたい」を押すとここに集まります</p>
           </div>
         `;
         return;
@@ -2577,7 +2630,6 @@ ${context}
         groups[m].push(item);
       });
 
-      // 旬だらけにならないようレシピ帳全体で最大3品までイラスト左上▼バッジを表示
       let bookShunRibbonCount = 0;
       const MAX_BOOK_SHUN_RIBBONS = 3;
 
@@ -2607,14 +2659,14 @@ ${context}
                 const statusBadge = isMade
                   ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 shrink-0">作った！</span>`
                   : isWanted
-                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-pink-100 text-pink-700 shrink-0">作りたい</span>`
-                    : '';
+                  ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-pink-100 text-pink-700 shrink-0">作りたい</span>`
+                  : '';
                 return `
-                  <div onclick="openRecipeDetailModal('${item.id}')" class="flex items-center gap-2.5 bg-white border ${isMade ? 'border-slate-200' : 'border-pink-200/80'} rounded-xl p-2 shadow-2xs cursor-pointer hover:border-teal-400 active:bg-slate-50 transition">
+                  <div onclick="openRecipeDetailModal('${escapeHtml(item.id)}')" class="flex items-center gap-2.5 bg-white border ${isMade ? 'border-slate-200' : 'border-pink-200/80'} rounded-xl p-2 shadow-xs cursor-pointer hover:border-teal-400 active:bg-slate-50 transition">
                     <div class="relative w-16 h-12 rounded-lg overflow-hidden border border-slate-100 bg-slate-50 shrink-0">
                       ${getRecipeSvgIllustration(item)}
                       ${showCornerRibbon ? `
-                        <svg viewBox="0 0 32 32" class="absolute top-0 left-0 w-7 h-7 pointer-events-none drop-shadow-2xs">
+                        <svg viewBox="0 0 32 32" class="absolute top-0 left-0 w-7 h-7 pointer-events-none drop-shadow-xs">
                           <polygon points="0,0 32,0 0,32" fill="${seasonalInfo.season.triangleFill}" />
                           <text x="8" y="13" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle">旬</text>
                         </svg>
@@ -2644,7 +2696,7 @@ ${context}
     }
 
     // ------------------------------------------
-    // セクション9: タブ4（メニュー開発 ＆ アレンジ開発）
+    // タブ4: メニュー開発 ＆ アレンジ開発
     // ------------------------------------------
     const RESEARCH_METHODS = [
       { key: '炒める・焼く', shortLabel: '炒める・焼く', icon: 'flame' },
@@ -2845,14 +2897,17 @@ ${context}
     async function generateWatashiryuRecipes(isRefresh = false) {
       const input = document.getElementById('watashiryu-comment-input');
       const comment = (input?.value || watashiryuCommentText || '').trim();
+      const activeReceipt = getActiveReceiptSession();
+      const receiptItems = activeReceipt ? activeReceipt.items.map(i => i.name) : [];
       const wantIngredients = Object.entries(appState.pantry || {}).filter(([, v]) => v === 'want').map(([k]) => k);
-      if (!comment && wantIngredients.length === 0) {
-        showToast('コメントを入力するか、下のストックで「使いたい」食材を選んでください', 'error');
+      if (!comment && wantIngredients.length === 0 && receiptItems.length === 0) {
+        showToast('コメントを入力するか、レシート読込・ストックで食材を選んでください', 'error');
         return;
       }
-      const effectiveTopic = comment || `${wantIngredients.slice(0, 3).join('・')}を使ったおすすめ`;
+      const effectiveTopic = comment || (receiptItems.length > 0
+        ? `購入した${receiptItems.slice(0, 3).join('・')}を優先的に使う献立`
+        : `${wantIngredients.slice(0, 3).join('・')}を使ったおすすめ`);
       watashiryuCommentText = comment;
-      // コメントは消さずにそのまま残し、履歴にも保存（重複は最新位置へ更新）
       if (input) input.value = comment;
       if (comment) saveWatashiryuCommentHistory(comment);
 
@@ -2866,10 +2921,13 @@ ${context}
       try {
         let newItems = [];
         if (getGeminiApiKey()) {
+          const receiptHint = activeReceipt
+            ? `レシート購入食材（傷みやすい優先順：${activeReceipt.items.map(i => i.name).join('、')}／残り${activeReceipt.remainingDays}日）も優先的に取り入れ、`
+            : '';
           const aiList = await fetchAiRecipesList({
             count: needCount,
             slotLabel: `わたし流オーダー「${effectiveTopic}」を叶えるオリジナルレシピ`,
-            extraInstruction: `ユーザー要望「${effectiveTopic}」、使いたい食材「${wantIngredients.join('、') || '指定なし'}」、チャレンジ度Lv.${cLevel}を最優先で反映し、主菜・副菜・汁物などのバランスも意識しながら4品提案してください。`
+            extraInstruction: `ユーザー要望「${effectiveTopic}」、${receiptHint}使いたい食材「${wantIngredients.join('、') || '指定なし'}」、チャレンジ度Lv.${cLevel}を最優先で反映し、主菜・副菜・汁物などのバランスも意識しながら4品提案してください。`
           });
           newItems = aiList.slice(0, needCount).map((item, i) => ({
             id: `res-wt-${Date.now()}-${i}`,
@@ -2964,6 +3022,193 @@ ${context}
       renderWatashiryuTab();
     }
 
+    // ------------------------------------------
+    // レシート読込（ストック非変更・傷みやすい食材優先・最大3日間有効）
+    // ------------------------------------------
+    function toggleReceiptAccordion() {
+      isReceiptOpen = !isReceiptOpen;
+      const body = document.getElementById('receipt-accordion-body');
+      const icon = document.getElementById('receipt-accordion-icon');
+      if (body) body.classList.toggle('hidden', !isReceiptOpen);
+      if (icon) icon.classList.toggle('rotate-180', isReceiptOpen);
+      if (isReceiptOpen) renderReceiptSection();
+    }
+
+    function classifyIngredientPerishability(name) {
+      const s = String(name || '');
+      // 高優先（1〜2日で使い切りたい生鮮魚介・葉物・ひき肉・生もの）
+      if (/刺身|生鮭|たら|鱈|ぶり|あじ|さば|鯖|いわし|さんま|えび|エビ|海老|いか|たこ|ほたて|あさり|牡蠣|かき|ひき肉|合いびき|鶏ささみ|鶏むね|鶏もも|豚バラ|豚こま|牛|もやし|豆苗|ほうれん草|小松菜|水菜|春菊|レタス|大葉|ニラ|パクチー|三つ葉|絹ごし豆腐|木綿豆腐|なめこ/.test(s)) {
+        return { level: 'high', rank: 1, tag: '傷みやすい・最優先' };
+      }
+      // 中優先（2〜3日以内に使いたい野菜・きのこ・乳製品）
+      if (/キャベツ|白菜|ブロッコリー|きゅうり|トマト|なす|ピーマン|しめじ|えのき|まいたけ|しいたけ|エリンギ|長ねぎ|アスパラ|オクラ|油揚げ|厚揚げ|ちくわ|ベーコン|ウインナー|卵/.test(s)) {
+        return { level: 'medium', rank: 2, tag: '早めに使用' };
+      }
+      // 低優先（根菜・乾物・缶詰・調味料など日持ちするもの）
+      return { level: 'low', rank: 3, tag: '日持ち' };
+    }
+
+    function getActiveReceiptSession() {
+      const session = appState.receiptSession;
+      if (!session || !Array.isArray(session.items) || session.items.length === 0) return null;
+      const elapsed = Date.now() - Number(session.scannedAt || 0);
+      if (elapsed >= RECEIPT_PRIORITY_MAX_MS) {
+        // 3日経過後は自動で優先反映を終了
+        appState.receiptSession = null;
+        saveState();
+        return null;
+      }
+      const remainingDays = Math.max(1, Math.ceil((RECEIPT_PRIORITY_MAX_MS - elapsed) / (24 * 60 * 60 * 1000)));
+      return { ...session, remainingDays };
+    }
+
+    function clearReceiptSession() {
+      appState.receiptSession = null;
+      saveState();
+      renderReceiptSection();
+      showToast('レシートの優先反映をクリアしました', 'info');
+    }
+
+    function toggleReceiptItemPerishable(idx) {
+      const active = getActiveReceiptSession();
+      if (!active || !active.items[idx]) return;
+      const cur = active.items[idx].perishable;
+      active.items[idx].perishable = cur === 'high' ? 'medium' : 'high';
+      active.items[idx].rank = active.items[idx].perishable === 'high' ? 1 : 2;
+      active.items.sort((a, b) => (a.rank || 9) - (b.rank || 9));
+      appState.receiptSession = {
+        scannedAt: active.scannedAt,
+        items: active.items
+      };
+      saveState();
+      renderReceiptSection();
+    }
+
+    function renderReceiptSection() {
+      const summaryLine = document.getElementById('receipt-summary-line');
+      const badge = document.getElementById('receipt-active-badge');
+      const itemsContainer = document.getElementById('receipt-items-container');
+      const expiryLabel = document.getElementById('receipt-expiry-label');
+      const chipsEl = document.getElementById('receipt-items-chips');
+
+      const active = getActiveReceiptSession();
+      if (!active) {
+        if (badge) badge.classList.add('hidden');
+        if (summaryLine) {
+          summaryLine.textContent = '購入レシートから傷みやすい食材を優先反映（最大3日）';
+          summaryLine.className = 'text-[11px] text-slate-500 truncate';
+        }
+        if (itemsContainer) itemsContainer.classList.add('hidden');
+        return;
+      }
+
+      const urgentNames = active.items.filter(i => i.perishable === 'high').map(i => i.name);
+      const previewNames = (urgentNames.length > 0 ? urgentNames : active.items.map(i => i.name)).slice(0, 4);
+
+      if (badge) {
+        badge.textContent = `残り${active.remainingDays}日`;
+        badge.classList.remove('hidden');
+      }
+      if (summaryLine) {
+        summaryLine.textContent = `優先：${previewNames.join('・')}${active.items.length > 4 ? '…' : ''}`;
+        summaryLine.className = 'text-[11px] font-bold text-amber-700 truncate';
+      }
+
+      if (itemsContainer && expiryLabel && chipsEl) {
+        expiryLabel.textContent = `傷みやすい順（優先反映：残り${active.remainingDays}日間）`;
+        chipsEl.innerHTML = active.items.map((item, idx) => {
+          const isHigh = item.perishable === 'high';
+          return `
+            <button type="button" onclick="toggleReceiptItemPerishable(${idx})" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition inline-flex items-center gap-1 ${isHigh ? 'bg-amber-500 border-amber-500 text-white shadow-2xs' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50'}" title="タップで優先度を切替">
+              <span>${escapeHtml(item.name)}</span>
+              <span class="text-[9px] px-1 rounded ${isHigh ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-600'}">${isHigh ? '最優先' : '通常'}</span>
+            </button>
+          `;
+        }).join('');
+        itemsContainer.classList.remove('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyReceiptToWatashiryuAndGenerate() {
+      const active = getActiveReceiptSession();
+      if (!active || active.items.length === 0) return;
+
+      const urgent = active.items.filter(i => i.perishable === 'high').map(i => i.name);
+      const targets = (urgent.length > 0 ? urgent : active.items.map(i => i.name)).slice(0, 4);
+      const topic = `傷みやすい${targets.join('・')}を優先的に使い切る献立`;
+
+      watashiryuCommentText = topic;
+      const input = document.getElementById('watashiryu-comment-input');
+      if (input) input.value = topic;
+      generateWatashiryuRecipes(false);
+    }
+
+    async function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      event.target.value = '';
+
+      const saveAnalyzedReceipt = (rawNames) => {
+        const structured = rawNames
+          .map(n => String(n || '').trim())
+          .filter(Boolean)
+          .map(name => {
+            const meta = classifyIngredientPerishability(name);
+            return { name, perishable: meta.level, rank: meta.rank };
+          })
+          .sort((a, b) => a.rank - b.rank);
+
+        appState.receiptSession = {
+          scannedAt: Date.now(),
+          items: structured
+        };
+        saveState();
+        isReceiptOpen = true;
+        document.getElementById('receipt-accordion-body')?.classList.remove('hidden');
+        document.getElementById('receipt-accordion-icon')?.classList.add('rotate-180');
+        renderReceiptSection();
+      };
+
+      if (!getGeminiApiKey()) {
+        saveAnalyzedReceipt(['生鮭', 'ほうれん草', '豚こま切れ肉', '絹ごし豆腐', '玉ねぎ']);
+        showToast('サンプルレシートを読み込みました（傷みやすい食材を最大3日間優先反映します）', 'info');
+        return;
+      }
+
+      showToast('レシートから購入食材と傷みやすさを解析しています...', 'info');
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const base64Data = e.target.result.split(',')[1];
+          const prompt = `この買い物レシートの画像を解析し、料理に使える「食材・調味料」の名称のみを抽出し、傷みやすい順番（生鮮魚介・葉物野菜・精肉・豆腐などを先頭）に並べてJSON配列で返してください。
+・レジ袋、日用品、お菓子、飲料、割引表記、金額は除外してください。
+・商品名は一般的な食材名に整えてください（例：「国産豚バラ薄切 200g」→「豚バラ肉」、「高原キャベツ 1玉」→「キャベツ」）。
+形式: ["生鮭", "ほうれん草", "豚バラ肉", "キャベツ", "玉ねぎ"]`;
+          const resText = await callGeminiApi({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: file.type || 'image/jpeg', data: base64Data } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          });
+          const parsed = parseJsonFromGeminiText(resText);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            saveAnalyzedReceipt(parsed);
+            showToast(`レシートから${parsed.length}品を解析しました（最大3日間優先反映）`);
+          } else {
+            showToast('レシートから食材が見つかりませんでした', 'error');
+          }
+        } catch (err) {
+          showToast('レシートの読み取りに失敗しました', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     const WATASHIRYU_QUICK_TAGS = [
       '冷蔵庫の残り物で',
       '15分時短ワンパン',
@@ -3008,7 +3253,7 @@ ${context}
         chipsEl.innerHTML = WATASHIRYU_QUICK_TAGS.map(tag => {
           const active = currentVal.includes(tag);
           return `
-            <button type="button" onclick="appendWatashiryuQuickTag('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-2xs' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-700'}">
+            <button type="button" onclick="appendWatashiryuQuickTag('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-700'}">
               ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
             </button>
           `;
@@ -3022,15 +3267,15 @@ ${context}
         } else {
           historyList.innerHTML = list.map(c => `
             <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
-              <button type="button" onclick="reuseWatashiryuComment('${c.id}', false)" class="flex-1 min-w-0 text-left flex items-center gap-1.5 hover:text-teal-700 transition" title="入力欄に呼び出して修正・再利用">
+              <button type="button" onclick="reuseWatashiryuComment('${escapeHtml(c.id)}', false)" class="flex-1 min-w-0 text-left flex items-center gap-1.5 hover:text-teal-700 transition" title="入力欄に呼び出して修正・再利用">
                 <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(c.date)}</span>
                 <span class="text-slate-800 font-medium truncate">${escapeHtml(c.text)}</span>
               </button>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="reuseWatashiryuComment('${c.id}', true)" class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-[10px] font-bold whitespace-nowrap">
+                <button type="button" onclick="reuseWatashiryuComment('${escapeHtml(c.id)}', true)" class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-[10px] font-bold whitespace-nowrap">
                   再提案
                 </button>
-                <button type="button" onclick="deleteWatashiryuComment('${c.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="削除">
+                <button type="button" onclick="deleteWatashiryuComment('${escapeHtml(c.id)}')" class="p-1 text-slate-400 hover:text-rose-600" title="削除">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -3048,16 +3293,13 @@ ${context}
           cardsGrid.innerHTML = wtCards.map(r => renderGridCardHtml(r, 'watashiryu')).join('');
         }
       }
+      renderReceiptSection();
       renderPantrySection();
       renderChallengeLevelSection();
       if (window.lucide) lucide.createIcons();
     }
 
-    async function replaceSingleResearchRecipe(skippedRecipe) {
-      await generateResearchThemeCards();
-    }
-
-    // アレンジ開発（最手前オーバーレイ・ベースレシピから何度でも更なる進化開発が可能）
+    // アレンジ開発（最手前オーバーレイ）
     async function runArrangeDevelopment(baseRecipeId) {
       const base = baseRecipeId === '__pending_arrange__'
         ? pendingArrangeRecipe
@@ -3170,10 +3412,10 @@ JSONオブジェクト1つのみ返してください:
 
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="acceptArrangeRecipe('wanted')" class="py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs shadow-2xs">
+              <button type="button" onclick="acceptArrangeRecipe('wanted')" class="py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs shadow-xs">
                 作りたい
               </button>
-              <button type="button" onclick="runArrangeDevelopment('__pending_arrange__')" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-2xs inline-flex items-center justify-center gap-1">
+              <button type="button" onclick="runArrangeDevelopment('__pending_arrange__')" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs inline-flex items-center justify-center gap-1">
                 <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>アレンジ開発
               </button>
             </div>
@@ -3211,7 +3453,7 @@ JSONオブジェクト1つのみ返してください:
     }
 
     // ------------------------------------------
-    // セクション10: タブ5（傾向好み：給食・傾向・在庫・好み）
+    // タブ5: 傾向好み（給食・傾向・在庫・好み）
     // ------------------------------------------
     const PANTRY_CATALOG = {
       meat_fish: {
@@ -3326,7 +3568,7 @@ JSONオブジェクト1つのみ返してください:
         if (active && isProBtn) {
           btnClass += 'bg-slate-900 border-slate-900 text-amber-300 ring-2 ring-amber-400/60 shadow-xs';
         } else if (active) {
-          btnClass += 'bg-teal-600 border-teal-600 text-white shadow-2xs';
+          btnClass += 'bg-teal-600 border-teal-600 text-white shadow-xs';
         } else if (isProBtn) {
           btnClass += 'bg-slate-900/5 hover:bg-slate-900/10 border-slate-300 text-slate-900';
         } else {
@@ -3363,7 +3605,7 @@ JSONオブジェクト1つのみ返してください:
         saveState();
         renderKyushokuList();
         renderTodayKyushokuBanner();
-        showToast('サンプル給食献立を取り込みました（APIキー設定で写真から直接読取できます）', 'info');
+        showToast('サンプル給食献立を取り込みました（歯車設定からAPIキー登録で写真直接読取できます）', 'info');
         return;
       }
 
@@ -3422,7 +3664,7 @@ JSONオブジェクト1つのみ返してください:
       }).filter(Boolean);
 
       container.innerHTML = displayRows.map(row => `
-        <div class="p-2.5 rounded-xl border ${row.isToday ? 'bg-amber-50/90 border-amber-300 shadow-2xs' : 'bg-slate-50 border-slate-200/80'} space-y-1">
+        <div class="p-2.5 rounded-xl border ${row.isToday ? 'bg-amber-50/90 border-amber-300 shadow-xs' : 'bg-slate-50 border-slate-200/80'} space-y-1">
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-bold ${row.isToday ? 'text-amber-900' : 'text-slate-600'}">${escapeHtml(row.label)}</span>
             ${row.isToday ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">📅 今日</span>` : ''}
@@ -3497,7 +3739,7 @@ JSONオブジェクト1つのみ返してください:
       axisGrid.innerHTML = RESEARCH_METHODS.map(m => {
         const active = m.key === selectedResearchMethod;
         return `
-          <button type="button" onclick="selectResearchMethod('${m.key}')" class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${active ? 'bg-teal-600 border-teal-600 text-white shadow-2xs' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-700'}">
+          <button type="button" onclick="selectResearchMethod('${escapeHtml(m.key)}')" class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${active ? 'bg-teal-600 border-teal-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-700'}">
             <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-white' : 'text-teal-600'}"></i>
             <span class="text-[10px] sm:text-[11px] font-bold whitespace-nowrap">${escapeHtml(m.shortLabel)}</span>
           </button>
@@ -3684,12 +3926,8 @@ JSONオブジェクト1つのみ返してください:
       }
     }
 
-    async function replaceSingleCounterRecipe(skippedRecipe) {
-      await generateCounterTrendRecipes();
-    }
-
     // ------------------------------------------
-    // 食材・調味料ストック＆好み（折りたたみ・3段階評価）
+    // 食材・調味料ストック＆好み
     // ------------------------------------------
     function togglePantryAccordion() {
       isPantryOpen = !isPantryOpen;
@@ -3714,39 +3952,57 @@ JSONオブジェクト1つのみ返してください:
 
     function addCustomPantryItem() {
       const input = document.getElementById('pantry-custom-input');
-      const name = input?.value?.trim();
-      if (!name) return;
+      const val = (input?.value || '').trim();
+      if (!val) return;
       if (!Array.isArray(appState.customPantryItems)) appState.customPantryItems = [];
-      if (!appState.customPantryItems.includes(name)) {
-        appState.customPantryItems.unshift(name);
+      if (!appState.customPantryItems.includes(val)) {
+        appState.customPantryItems.unshift(val);
       }
       if (!appState.pantry) appState.pantry = {};
-      appState.pantry[name] = 'want';
+      appState.pantry[val] = 'want';
       saveState();
       if (input) input.value = '';
       renderPantrySection();
-      showToast(`「${name}」をお好みに追加しました`);
+      showToast(`「${val}」をお気に入り食材に追加しました`);
+    }
+
+    function removeCustomPantryItem(itemName) {
+      appState.customPantryItems = (appState.customPantryItems || []).filter(i => i !== itemName);
+      if (appState.pantry) delete appState.pantry[itemName];
+      saveState();
+      renderPantrySection();
     }
 
     function renderPantrySection() {
-      const summaryEl = document.getElementById('pantry-summary-line');
+      const summaryLine = document.getElementById('pantry-summary-line');
       const tabsEl = document.getElementById('pantry-category-tabs');
       const customBox = document.getElementById('pantry-custom-add-box');
-      const itemsEl = document.getElementById('pantry-items-container');
-      if (!tabsEl || !itemsEl) return;
+      const itemsContainer = document.getElementById('pantry-items-container');
 
-      const wantList = Object.entries(appState.pantry || {}).filter(([, v]) => v === 'want').map(([k]) => k);
-      if (summaryEl) {
-        summaryEl.textContent = wantList.length > 0
-          ? `使いたい：${wantList.slice(0, 4).join('・')}${wantList.length > 4 ? ` 他${wantList.length - 4}件` : ''}`
-          : 'タップして「ない / ある / 使いたい」を設定';
+      const pantryMap = appState.pantry || {};
+      const wantList = Object.entries(pantryMap).filter(([, v]) => v === 'want').map(([k]) => k);
+      const haveList = Object.entries(pantryMap).filter(([, v]) => v === 'have').map(([k]) => k);
+
+      if (summaryLine) {
+        if (wantList.length > 0) {
+          summaryLine.textContent = `常備・使いたい：${wantList.slice(0, 4).join('・')}${wantList.length > 4 ? '…' : ''}`;
+          summaryLine.className = 'text-[11px] font-bold text-amber-700 truncate';
+        } else if (haveList.length > 0) {
+          summaryLine.textContent = `いつも常備：${haveList.slice(0, 4).join('・')}（${haveList.length}件）`;
+          summaryLine.className = 'text-[11px] font-medium text-emerald-700 truncate';
+        } else {
+          summaryLine.textContent = 'いつも買う食材・だいたい常備している食材を記録';
+          summaryLine.className = 'text-[11px] text-slate-500 truncate';
+        }
       }
+
+      if (!tabsEl || !itemsContainer) return;
 
       tabsEl.innerHTML = Object.entries(PANTRY_CATALOG).map(([key, cat]) => {
         const active = key === selectedPantryCategory;
         return `
-          <button type="button" onclick="selectPantryCategory('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-            ${escapeHtml(cat.label)}
+          <button type="button" onclick="selectPantryCategory('${key}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${cat.label}
           </button>
         `;
       }).join('');
@@ -3755,47 +4011,51 @@ JSONオブジェクト1つのみ返してください:
         customBox.classList.toggle('hidden', selectedPantryCategory !== 'custom');
       }
 
-      const renderRowHtml = (item) => {
-        const st = (appState.pantry && appState.pantry[item]) || 'none';
+      const renderItemRow = (itemName, isCustom = false) => {
+        const st = pantryMap[itemName] || 'none';
         return `
           <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-            <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item)}</span>
-            <div class="grid grid-cols-3 gap-1 shrink-0 bg-white p-0.5 rounded-lg border border-slate-200">
-              <button type="button" onclick="setPantryItemStatus('${escapeHtml(item)}', 'none')" class="px-2 py-1 rounded text-[10px] font-bold transition ${st === 'none' ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-slate-700'}">ない</button>
-              <button type="button" onclick="setPantryItemStatus('${escapeHtml(item)}', 'have')" class="px-2 py-1 rounded text-[10px] font-bold transition ${st === 'have' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-slate-700'}">ある</button>
-              <button type="button" onclick="setPantryItemStatus('${escapeHtml(item)}', 'want')" class="px-2 py-1 rounded text-[10px] font-bold transition ${st === 'want' ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-slate-700'}">使いたい</button>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(itemName)}</span>
+              ${isCustom ? `<button type="button" onclick="removeCustomPantryItem('${escapeHtml(itemName)}')" class="text-slate-400 hover:text-rose-500 text-[10px]">✕</button>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="setPantryItemStatus('${escapeHtml(itemName)}', 'none')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${st === 'none' ? 'bg-slate-700 text-white' : 'bg-white border border-slate-200 text-slate-500'}">ない</button>
+              <button type="button" onclick="setPantryItemStatus('${escapeHtml(itemName)}', 'have')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${st === 'have' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">ある</button>
+              <button type="button" onclick="setPantryItemStatus('${escapeHtml(itemName)}', 'want')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${st === 'want' ? 'bg-amber-500 text-white' : 'bg-white border border-slate-200 text-slate-600'}">使いたい</button>
             </div>
           </div>
         `;
       };
 
       if (selectedPantryCategory === 'custom') {
-        const customItems = appState.customPantryItems || [];
-        itemsEl.innerHTML = customItems.length > 0
-          ? `<div class="space-y-1.5">${customItems.map(renderRowHtml).join('')}</div>`
-          : `<p class="text-xs text-slate-400 text-center py-4">上の入力欄からマイ定番の食材・調味料を追加できます</p>`;
+        const customs = appState.customPantryItems || [];
+        if (customs.length === 0) {
+          itemsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">上の入力欄からよく使う食材や調味料を追加できます</p>`;
+        } else {
+          itemsContainer.innerHTML = `<div class="space-y-1.5">${customs.map(i => renderItemRow(i, true)).join('')}</div>`;
+        }
         return;
       }
 
       const catObj = PANTRY_CATALOG[selectedPantryCategory];
-      itemsEl.innerHTML = (catObj?.groups || []).map(grp => `
+      itemsContainer.innerHTML = catObj.groups.map(g => `
         <div class="space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500 px-0.5">${escapeHtml(grp.title)}</p>
-          <div class="space-y-1.5">
-            ${grp.items.map(renderRowHtml).join('')}
+          <p class="text-[11px] font-bold text-slate-500 px-1">${escapeHtml(g.title)}</p>
+          <div class="space-y-1">
+            ${g.items.map(i => renderItemRow(i, false)).join('')}
           </div>
         </div>
       `).join('');
     }
 
-    // AI提案への好み・要望＆履歴ぶら下げ
-    function togglePreferenceChip(label) {
+    function togglePreferenceChip(prefLabel) {
       if (!Array.isArray(appState.selectedPreferences)) appState.selectedPreferences = [];
-      const idx = appState.selectedPreferences.indexOf(label);
+      const idx = appState.selectedPreferences.indexOf(prefLabel);
       if (idx >= 0) {
         appState.selectedPreferences.splice(idx, 1);
       } else {
-        appState.selectedPreferences.push(label);
+        appState.selectedPreferences.push(prefLabel);
       }
       saveState();
       renderPreferenceSection();
@@ -3803,43 +4063,43 @@ JSONオブジェクト1つのみ返してください:
 
     function addPreferenceMemo() {
       const input = document.getElementById('preference-memo-input');
-      const text = input?.value?.trim();
-      if (!text) return;
-      const now = new Date();
-      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+      const val = (input?.value || '').trim();
+      if (!val) return;
       if (!Array.isArray(appState.preferenceMemos)) appState.preferenceMemos = [];
+      const now = new Date();
       appState.preferenceMemos.unshift({
         id: `memo-${Date.now()}`,
-        date: dateStr,
-        text
+        date: `${now.getMonth() + 1}/${now.getDate()}`,
+        text: val
       });
       saveState();
       if (input) input.value = '';
       renderPreferenceSection();
-      showToast('好み・気づき・要望を追加しました');
+      showToast('好み・要望メモを追加しました');
     }
 
-    function deletePreferenceMemo(id) {
-      appState.preferenceMemos = (appState.preferenceMemos || []).filter(m => m.id !== id);
+    function removePreferenceMemo(memoId) {
+      appState.preferenceMemos = (appState.preferenceMemos || []).filter(m => m.id !== memoId);
       saveState();
       renderPreferenceSection();
     }
 
     function renderPreferenceSection() {
       const chipsContainer = document.getElementById('preference-chips-container');
-      const memosContainer = document.getElementById('preference-memos-list');
-      if (!chipsContainer || !memosContainer) return;
+      const memosList = document.getElementById('preference-memos-list');
+      if (!chipsContainer || !memosList) return;
 
       const selected = new Set(appState.selectedPreferences || []);
-      chipsContainer.innerHTML = PREFERENCE_GROUPS.map(group => `
+
+      chipsContainer.innerHTML = PREFERENCE_GROUPS.map(grp => `
         <div class="space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-500">${escapeHtml(group.title)}</p>
+          <p class="text-[11px] font-bold text-slate-600">${escapeHtml(grp.title)}</p>
           <div class="flex flex-wrap gap-1.5">
-            ${group.items.map(item => {
+            ${grp.items.map(item => {
               const active = selected.has(item);
               return `
-                <button type="button" onclick="togglePreferenceChip('${escapeHtml(item)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-2xs' : 'bg-slate-50 hover:bg-teal-50/60 border-slate-200 text-slate-700'}">
-                  ${escapeHtml(item)}
+                <button type="button" onclick="togglePreferenceChip('${escapeHtml(item)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-teal-50/70 border-slate-200 text-slate-700'}">
+                  ${active ? '✓ ' : ''}${escapeHtml(item)}
                 </button>
               `;
             }).join('')}
@@ -3848,24 +4108,39 @@ JSONオブジェクト1つのみ返してください:
       `).join('');
 
       const memos = appState.preferenceMemos || [];
-      memosContainer.innerHTML = memos.map(m => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(m.date)}</span>
-            <span class="text-slate-800 font-medium break-words">${escapeHtml(m.text)}</span>
+      if (memos.length === 0) {
+        memosList.innerHTML = `<p class="text-[11px] text-slate-400 py-1">まだ個別メモはありません</p>`;
+      } else {
+        memosList.innerHTML = memos.map(m => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(m.date)}</span>
+              <span class="text-slate-800 font-medium break-words">${escapeHtml(m.text)}</span>
+            </div>
+            <button type="button" onclick="removePreferenceMemo('${escapeHtml(m.id)}')" class="p-1 text-slate-400 hover:text-rose-600 shrink-0" title="削除">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
-          <button type="button" onclick="deletePreferenceMemo('${m.id}')" class="p-1 text-slate-400 hover:text-rose-600 shrink-0" title="削除">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      `).join('');
+        `).join('');
+      }
       if (window.lucide) lucide.createIcons();
     }
 
     // ------------------------------------------
-    // モーダル制御（使い方・API設定・バックアップ）
+    // ヘルプモーダル & 設定モーダル（歯車アイコンへ統合）
     // ------------------------------------------
+    function togglePrivacyNotice(target) {
+      const body = document.getElementById(`privacy-body-${target}`);
+      const icon = document.getElementById(`privacy-icon-${target}`);
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      if (icon) icon.classList.toggle('rotate-180', isHidden);
+    }
+
     function openHelpModal() {
+      document.getElementById('privacy-body-help')?.classList.add('hidden');
+      document.getElementById('privacy-icon-help')?.classList.remove('rotate-180');
       document.getElementById('help-modal')?.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -3877,6 +4152,8 @@ JSONオブジェクト1つのみ返してください:
     function openSettingsModal() {
       const input = document.getElementById('gemini-api-key-input');
       if (input) input.value = getGeminiApiKey();
+      updateApiStatusBadge();
+      toggleResetConfirm(false);
       document.getElementById('settings-modal')?.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -3886,26 +4163,32 @@ JSONオブジェクト1つのみ返してください:
     }
 
     function saveApiKey() {
-      const val = document.getElementById('gemini-api-key-input')?.value?.trim() || '';
-      if (val) {
-        localStorage.setItem(API_KEY_STORAGE, val);
-        showToast('Gemini APIキーを保存しました');
-      } else {
-        localStorage.removeItem(API_KEY_STORAGE);
-        showToast('APIキーを解除しました', 'info');
-      }
+      const val = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE, val);
+          showToast('Gemini APIキーを保存しました（AI機能が有効です）');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE);
+          showToast('APIキーをクリアしました', 'info');
+        }
+      } catch (e) {}
       updateApiStatusBadge();
     }
 
     function copyJsonBackup() {
-      const jsonStr = JSON.stringify(appState);
-      const ta = document.createElement('textarea');
-      ta.value = jsonStr;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('バックアップ用JSONをクリップボードにコピーしました');
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const temp = document.createElement('textarea');
+      temp.value = jsonStr;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('バックアップ用JSONをクリップボードにコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました', 'error');
+      }
+      document.body.removeChild(temp);
     }
 
     function toggleImportArea() {
@@ -3913,36 +4196,48 @@ JSONオブジェクト1つのみ返してください:
     }
 
     function importJsonBackup() {
-      const raw = document.getElementById('json-import-textarea')?.value?.trim();
-      if (!raw) return;
+      const raw = (document.getElementById('json-import-textarea')?.value || '').trim();
+      if (!raw) {
+        showToast('JSONデータを貼り付けてください', 'error');
+        return;
+      }
       try {
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.recipes)) throw new Error('INVALID');
-        appState = parsed;
+        if (!parsed || !Array.isArray(parsed.recipes)) {
+          throw new Error('INVALID_FORMAT');
+        }
+        appState = { ...createInitialState(), ...parsed };
         saveState();
-        switchTab(currentTab);
         closeSettingsModal();
-        showToast('データを復元しました！');
+        switchTab(currentTab);
+        showToast('JSONバックアップからデータを復元しました！');
       } catch (e) {
         showToast('JSONの形式が正しくありません', 'error');
       }
     }
 
+    function toggleResetConfirm(show) {
+      document.getElementById('reset-confirm-box')?.classList.toggle('hidden', !show);
+      document.getElementById('btn-reset-prompt')?.classList.toggle('hidden', show);
+    }
+
     function resetToInitialSamples() {
       appState = createInitialState();
       saveState();
-      switchTab(currentTab);
+      toggleResetConfirm(false);
       closeSettingsModal();
+      switchTab('record');
       showToast('初期サンプルデータにリセットしました');
     }
 
     // ------------------------------------------
-    // 初期化処理
+    // 初期化
     // ------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       applySeasonalTheme();
       updateApiStatusBadge();
-      switchTab('record');
+      renderRecordTab();
+      renderTodayKyushokuBanner();
       if (window.lucide) lucide.createIcons();
     });
   </script>
